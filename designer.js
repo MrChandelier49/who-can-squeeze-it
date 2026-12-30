@@ -7,7 +7,7 @@
     glove: 1, wrist: 1, pace: 10, oneHand: false, travel: 15, pick: 0,
     list: Object.keys(D.KINDS).map(k => D.fresh(k)), test: Hand.typical(GRIP, 'women', 70, 'healthy'),
   });
-  let d = start(), before = null;
+  let d = start();
   try {
     const old = JSON.parse(localStorage.getItem(KEY));
     if (old && old.list?.length && old.list.every(p => D.KINDS[p.kind])) d = { ...d, ...old };
@@ -15,6 +15,7 @@
 
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const { state, show, percent } = App;
+  $('dback').hidden = !App.first('designer') || JSON.stringify(d) === JSON.stringify(start());
   const stage = Holo.stage($('holo'), { wheel: true });
   $('big').toggleAttribute('hidden', !!stage); $('holo').hidden = $('hint').hidden = !stage;
   const now = () => d.list[d.pick];
@@ -125,9 +126,8 @@
     $('big').setAttribute('aria-label', `Side view of ${p.name}, ${p.closed} mm wide closed and ${Math.round(r.open)} mm open.`);
     $('big').innerHTML = drawing(p, r, true);
     $('checks').innerHTML = D.checks(p, r).map(([ok, t]) => `<li><b>${ok ? 'OK' : 'Check'}</b><span>${esc(t)}</span></li>`).join('');
-    $('undo').disabled = !before;
     $('remove').disabled = d.list.length === 1;
-    $('copied').textContent = '';
+    $('copied').textContent = $('fitted').textContent = '';
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage is off */ }
   }
 
@@ -166,12 +166,21 @@
     const p = now(), k = Hand.test(p, d.test, hjob(), show), all = () => { shown = 4; steps(k); verdict(k); $('trial').textContent = 'Test it again'; };
     shown = 0; steps(k); $('verdict').className = 'answer'; $('verdict').textContent = 'Testing…'; $('tip').textContent = '';
     if (!stage) return all();
-    $('holo').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, behavior = calm ? 'auto' : 'smooth';
+    if (!calm) $('holo').scrollIntoView({ block: 'nearest', behavior });
     const mine = trial.id = {};
-    stage.test(k, i => { if (trial.id === mine) { shown = i + 1; steps(k); } }, cut => { if (trial.id === mine && !cut) { all(); $('verdict').scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest', behavior: 'smooth' }); } });
+    stage.test(k, i => { if (trial.id === mine) { shown = i + 1; steps(k); } }, cut => { if (trial.id === mine && !cut) { all(); $('verdict').scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest', behavior }); } });
   }
 
-  const keep = () => { before = JSON.stringify({ list: d.list, pick: d.pick }); };
+  // Every finished change can be undone, including the people, the force and the test hand.
+  const snap = () => JSON.stringify({ d, kg: state().kg }), past = [];
+  let last = snap();
+  const keep = () => {
+    if (snap() !== last) { past.push(last); if (past.length > 100) past.shift(); last = snap(); }
+    $('undo').disabled = !past.length;
+  };
+  document.querySelector('.designer').addEventListener('change', keep);
+  keep();
   const on = (id, fn, ev = 'input') => $(id).addEventListener(ev, e => { fn(e.target); draw(); });
   on('dfrom', t => { d.from = +t.value; d.to = Math.max(d.to, d.from); });
   on('sex', t => { d.sex = t.value; d.hand = HAND[d.sex]; });
@@ -182,7 +191,6 @@
   $('dforce').addEventListener('input', e => App.set({ kg: +e.target.value }));
   $('dunit').addEventListener('change', e => App.set({ unit: e.target.value }));
   for (const f of ['leverage', 'squeezes', 'trigger', 'closed', 'length', 'weight']) {
-    $('p' + f).addEventListener('pointerdown', keep);
     on('p' + f, t => { now()[f] = +t.value; });
   }
   on('pname', t => { now().name = t.value || D.KINDS[now().kind].label; });
@@ -190,22 +198,37 @@
   on('psoft', t => { now().soft = t.checked; }); on('pspring', t => { now().spring = t.checked; });
   $('cards').addEventListener('click', e => {
     const b = e.target.closest('[data-i]');
-    if (b) { d.pick = +b.dataset.i; draw(); $('cards').children[d.pick].focus({ preventScroll: true }); }
+    if (b) { keep(); d.pick = +b.dataset.i; last = snap(); draw(); $('cards').children[d.pick].focus({ preventScroll: true }); }
   });
-  const click = (id, fn) => { $(id).onclick = () => { fn(); draw(); }; };
-  click('add', () => { keep(); d.list.push(D.fresh($('kind').value)); d.pick = d.list.length - 1; });
-  click('copy', () => { keep(); d.list.push({ ...now(), name: `${now().name} copy`.slice(0, 40) }); d.pick = d.list.length - 1; });
-  click('remove', () => { keep(); d.list.splice(d.pick, 1); d.pick = Math.min(d.pick, d.list.length - 1); });
-  click('fit', () => { keep(); d.list[d.pick] = D.fit(now(), user(), job(), groups()); });
-  click('undo', () => { if (before) { d = { ...d, ...JSON.parse(before) }; before = null; } });
-  click('dreset', () => { keep(); const old = before; d = start(); before = old; });
+  const click = (id, fn) => { $(id).onclick = () => { keep(); fn(); draw(); keep(); }; };
+  click('add', () => { d.list.push(D.fresh($('kind').value)); d.pick = d.list.length - 1; });
+  click('copy', () => { d.list.push({ ...now(), name: `${now().name} copy`.slice(0, 40) }); d.pick = d.list.length - 1; });
+  click('remove', () => { d.list.splice(d.pick, 1); d.pick = Math.min(d.pick, d.list.length - 1); });
+  click('fit', () => { d.list[d.pick] = D.fit(now(), user(), job(), groups()); });
+  const fitNow = $('fit').onclick;
+  $('fit').onclick = () => {
+    const was = now(); fitNow();
+    const p = now(), names = { leverage: v => `leverage ${v} times`, squeezes: v => `${v} squeezes`, closed: v => `closed width ${v} mm`, trigger: v => `trigger ${show(v)}` };
+    const changed = Object.keys(names).filter(k => was[k] !== p[k]).map(k => names[k](p[k]));
+    $('fitted').textContent = (changed.length ? `Changed to ${changed.join(', ')}.` : 'These are already the best sizes for these people.')
+      + (rate(p).blocked.length ? " It still won't work for them, so try another prototype." : '');
+  };
+  $('undo').onclick = () => {
+    keep();
+    if (!past.length) return;
+    const old = JSON.parse(last = past.pop());
+    d = old.d; App.set({ kg: old.kg }); keep();
+  };
+  click('dreset', () => { d = start(); $('dback').hidden = true; App.set({ kg: 25 }); });
+  $('dback').lastElementChild.onclick = () => $('dreset').click();
   $('dform').onsubmit = e => e.preventDefault();
   $('summary').onclick = async () => {
-    const p = now(), r = rate(p);
+    const p = now(), r = rate(p), pick = id => $(id).selectedOptions[0].text;
     const who = `${{ both: 'Women and men', women: 'Women', men: 'Men' }[d.sex]}, ages ${d.from} to ${d.to === 80 ? '80 and over' : d.to + 9}, at ${Math.round(d.strength * 100)}% of usual strength`;
-    const text = [`${p.name} (${D.KINDS[p.kind].label})`, answer(p, r), reason(p, r), `Designed for: ${who}; hand length ${d.hand} mm.`,
-      `Job: ${show(state().kg)} over ${d.travel} mm of hand travel.`, ...D.checks(p, r).map(([ok, t]) => `${ok ? 'OK' : 'Check'}: ${t}`),
-      'An early design estimate, not proof that a device is safe.'].join('\n');
+    const text = [`${p.name} (${D.KINDS[p.kind].label})`, answer(p, r), reason(p, r), `Designed for: ${who}; hand length ${d.hand} mm, opening to ${d.reach} mm.`,
+      `Job: ${show(state().kg)} over ${d.travel} mm of hand travel. Used: ${pick('pace').toLowerCase()}. Gloves: ${pick('glove').toLowerCase()}. Wrist: ${pick('wrist').toLowerCase()}.${d.oneHand ? ' Only one hand is free.' : ''}`,
+      `Handle: ${p.kind === 'power' ? `trigger ${show(p.trigger)}` : p.leverage === 1 ? 'no extra leverage' : `leverage ${p.leverage} times`}, closed width ${p.closed} mm, open width ${Math.round(r.open)} mm, length ${p.length} mm.`, ...D.checks(p, r).map(([ok, t]) => `${ok ? 'OK' : 'Check'}: ${t}`),
+      'An early design estimate, not proof that a device is safe.', 'https://mrchandelier49.github.io/who-can-squeeze-it/'].join('\n');
     try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; } catch { $('copied').textContent = "Couldn't copy from this browser."; }
   };
   const newHand = () => { const { sex, age, condition, side, second } = d.test; d.test = { ...Hand.typical(GRIP, sex, age, condition), side, second }; };
@@ -221,7 +244,7 @@
   $('hfit').onclick = () => {
     const best = Hand.fit(now(), d.test, hjob());
     if (!best) { const k = Hand.test(now(), d.test, hjob(), show); shown = 4; steps(k); verdict(k); return; }
-    keep(); d.list[d.pick] = best; draw(); trial();
+    keep(); d.list[d.pick] = best; draw(); keep(); trial();
   };
 
   // STL files for a 3D printer

@@ -410,7 +410,10 @@
 
       // Drag turns it. Shift or the right button slides it. Two fingers zoom and tilt.
       const down = new Map();
-      box.onpointerdown = e => { down.set(e.pointerId, [e.clientX, e.clientY]); box.setPointerCapture(e.pointerId); setSpin(false); };
+      // The wheel zooms only after a click, so it can't catch someone who is scrolling the page.
+      let clicked = false;
+      box.onpointerleave = () => { clicked = false; };
+      box.onpointerdown = e => { clicked = true; down.set(e.pointerId, [e.clientX, e.clientY]); box.setPointerCapture(e.pointerId); setSpin(false); };
       box.onpointermove = e => {
         const old = down.get(e.pointerId);
         if (!old) return;
@@ -429,7 +432,7 @@
       box.oncontextmenu = e => e.preventDefault();
       box.ondblclick = front;
       box.addEventListener('wheel', e => {
-        if (!wheel && !e.ctrlKey) return;
+        if (!(wheel && clicked) && !e.ctrlKey) return;
         const k = Math.exp(-clamp(e.deltaY, -120, 120) * 0.0022), next = clamp(want.zoom * k, 0.6, 6);
         // At either end of the zoom, let the page scroll again.
         if (next === want.zoom) return;

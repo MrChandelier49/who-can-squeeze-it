@@ -16,18 +16,20 @@
 <section class="band">
   <h1>Check a force</h1>
   <p class="lead">Enter the squeeze force your device needs. The chart shows who would be left out.</p>
+  <p class="back" id="back" hidden>These are the settings from an earlier visit. <button type="button">Start fresh</button></p>
   <div class="tool">
     <form id="form">
       <div class="field">
         <label for="force">Squeeze force the device needs</label>
         <div class="row">
-          <input id="force" type="number" min="0" step="any" inputmode="decimal">
+          <input id="force" type="number" min="0" step="any" inputmode="decimal" aria-describedby="forcenote">
           <select id="unit" aria-label="Unit"><option value="kg">kg</option><option value="N">newtons</option><option value="lb">pounds</option></select>
         </div>
+        <small id="forcenote" role="status"></small>
         <input id="slide" type="range" min="1" max="80" step="0.5" aria-label="Squeeze force">
         <div class="row presets">
           <button type="button" data-kg="42">Stiff surgical stapler</button>
-          <button type="button" data-kg="11">Study's suggested limit</button>
+          <button type="button" data-kg="11">Hand tool guideline</button>
         </div>
       </div>
       <div class="field">
@@ -62,6 +64,7 @@
         <figcaption>Each bar is the share of people whose strongest squeeze falls in that range. Orange bars are people below the grip needed.</figcaption>
       </figure>
       <p id="target"></p>
+      <p id="sample" class="hint"></p>
     </div>
   </div>
   <p class="next">Too many people left out? <a href="design.html">Design a handle for this force</a></p>
