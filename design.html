@@ -21,10 +21,39 @@
       <p class="answer" id="danswer" aria-live="polite"></p>
       <div id="holo"></div>
       <svg id="big" role="img" hidden></svg>
-      <p class="hint" id="hint">Drag to spin, scroll or pinch to zoom, hold Shift and drag to slide. Arrow keys work too. Orange parts move, and each floor square is 10 mm.</p>
+      <p class="hint" id="hint">Drag to spin, scroll or pinch to zoom, hold Shift and drag to slide. Arrow keys work too. Orange parts move, the pale blue is the hand, and each floor square is 10 mm.</p>
+      <section class="trial" aria-labelledby="trialhead">
+        <h2 id="trialhead">Test it with a hand</h2>
+        <form id="hform">
+          <div class="field"><label for="hsex">Whose hand</label><select id="hsex"><option value="women">A woman's</option><option value="men">A man's</option></select></div>
+          <div class="field"><label for="hage">Age</label><select id="hage"></select></div>
+          <div class="field"><label for="hcond">Starting point</label><select id="hcond"></select></div>
+          <div class="field"><label for="hgrip">Strongest grip: <output id="hgripout"></output></label><input id="hgrip" type="range" min="1" max="80" step="0.5"></div>
+          <div class="field"><label for="hlength">Hand length: <output id="hlengthout"></output></label><input id="hlength" type="range" min="140" max="215" step="1"></div>
+          <div class="field"><label for="hreach">Opens to: <output id="hreachout"></output></label><input id="hreach" type="range" min="30" max="125" step="1"></div>
+          <div class="field"><label for="hbend">Fingers bend to: <output id="hbendout"></output></label><input id="hbend" type="range" min="0.2" max="1" step="0.05"></div>
+          <div class="field"><label for="hstamina">Stamina: <output id="hstaminaout"></output></label><input id="hstamina" type="range" min="0.3" max="1.3" step="0.05"></div>
+          <div class="field"><label for="hglove">Gloves</label><select id="hglove"><option value="1">None</option><option value="0.89">Light work gloves</option><option value="0.5">Heavy work gloves</option></select></div>
+          <div class="field"><label for="hside">Which hand</label><select id="hside"><option value="right">Right</option><option value="left">Left</option></select></div>
+          <label class="tick"><input id="hsecond" type="checkbox"> The other hand is free</label>
+          <div class="row acts"><button type="button" id="trial" class="main">Test this handle</button><button type="button" id="hfit">Fit it to this hand</button><button type="button" id="hreset">Reset the hand</button></div>
+        </form>
+        <p class="answer" id="verdict" aria-live="polite"></p>
+        <p id="tip"></p>
+        <ol id="steps"></ol>
+        <p class="hint">Force, travel, wrist and pace come from "The people and the job". The finger bend, opening and stamina that come with a condition are starting guesses, so set them to match the real person.</p>
+      </section>
+      <h2>For the whole group</h2>
       <p id="why"></p>
       <h2>Handle checks</h2>
       <ul id="checks"></ul>
+      <h2>Print it</h2>
+      <p>Download a full-size model to hold and try in real hands. It is for checking size and feel, not for real force or real patients.</p>
+      <div class="row"><select id="piece" aria-label="What to print"></select><button type="button" id="stl" class="main">Download STL file</button></div>
+      <p id="saved" role="status"></p>
+      <p id="bed"></p>
+      <p id="howto"></p>
+      <h2>Share it</h2>
       <button type="button" id="summary">Copy a summary</button> <span id="copied" role="status"></span>
     </div>
     <form id="dform" class="side">
@@ -44,12 +73,10 @@
     </form>
     <div class="side" id="people">
     <h2>The people and the job</h2>
-    <div class="field"><label for="mode">Design for</label><select id="mode"><option value="group">A group of people</option><option value="person">One person</option></select></div>
-    <div class="field group"><label for="sex">Who</label><select id="sex"><option value="both">Women and men</option><option value="women">Women</option><option value="men">Men</option></select></div>
-    <div class="field group"><span class="label">Ages</span><div class="row"><select id="dfrom" aria-label="Youngest age"></select><span>to</span><select id="dto" aria-label="Oldest age"></select></div></div>
-    <div class="field person"><label for="grip">Their strongest grip: <output id="gripout"></output></label><input id="grip" type="range" min="2" max="70" step="1"></div>
-    <div class="field group"><label for="cond">Hand condition</label><select id="cond"><option value="1">None</option><option value="0.33">Hand arthritis</option><option value="0.18">Weaker hand after a stroke</option><option value="">Set it myself</option></select></div>
-    <div class="field group"><label for="strength">Muscle strength for their age: <output id="strengthout"></output></label><input id="strength" type="range" min="0.05" max="1.3" step="0.01"></div>
+    <div class="field"><label for="sex">Who</label><select id="sex"><option value="both">Women and men</option><option value="women">Women</option><option value="men">Men</option></select></div>
+    <div class="field"><span class="label">Ages</span><div class="row"><select id="dfrom" aria-label="Youngest age"></select><span>to</span><select id="dto" aria-label="Oldest age"></select></div></div>
+    <div class="field"><label for="cond">Hand condition</label><select id="cond"><option value="1">None</option><option value="0.33">Hand arthritis</option><option value="0.18">Weaker hand after a stroke</option><option value="">Set it myself</option></select></div>
+    <div class="field"><label for="strength">Muscle strength for their age: <output id="strengthout"></output></label><input id="strength" type="range" min="0.05" max="1.3" step="0.01"></div>
     <div class="field"><label for="hand">Hand length: <output id="handout"></output></label><input id="hand" type="range" min="155" max="215" step="1"></div>
     <div class="field"><label for="reach">Widest they can open: <output id="reachout"></output></label><input id="reach" type="range" min="50" max="120" step="1"></div>
     <div class="field"><label for="glove">Gloves</label><select id="glove"><option value="1">None</option><option value="0.89">Light work gloves</option><option value="0.5">Heavy work gloves</option></select></div>
@@ -68,9 +95,11 @@
 <script src="data.js"></script>
 <script src="model.js"></script>
 <script src="design.js"></script>
+<script src="hand.js"></script>
 <script src="shared.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="holo.js"></script>
+<script src="print.js"></script>
 <script src="designer.js"></script>
 </body>
 </html>

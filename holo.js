@@ -2,7 +2,7 @@
 // Needs three.js. Without WebGL, Holo.works is false and the designer shows its flat drawing instead.
 {
   const T = globalThis.THREE;
-  const COOL = 0x7fe9dc, WARM = 0xff8a3d, STAGE = 0x05262b;
+  const COOL = 0x7fe9dc, WARM = 0xff8a3d, SKIN = 0xc4d2ff, STAGE = 0x05262b;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const works = (() => {
@@ -25,8 +25,9 @@
           gl_FragColor = vec4(color * (.13 + rim * .8 + top * .16 + sweep * .12) * lines, 1.);
         }`,
     });
-    const paint = Object.fromEntries([['cool', COOL], ['warm', WARM]].map(([k, c]) =>
+    const paint = Object.fromEntries([['cool', COOL], ['warm', WARM], ['hand', SKIN]].map(([k, c]) =>
       [k, { skin: skin(c), edge: new T.LineBasicMaterial({ ...glow, color: c, opacity: 0.4 }) }]));
+    const block = new T.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     const ink = new T.LineBasicMaterial({ color: 0xffffff });
     const floorSkin = new T.ShaderMaterial({
       ...glow, side: T.DoubleSide, uniforms: { size: { value: 1 }, color: { value: new T.Color(COOL) } },
@@ -50,7 +51,10 @@
     // Shapes
     const solid = (geo, tint, edges = true) => {
       const g = new T.Group();
-      g.add(new T.Mesh(geo, paint[tint].skin));
+      const skinned = new T.Mesh(geo, paint[tint].skin);
+      g.add(skinned);
+      // The hand hides its own far side, but the tool still shows through it.
+      if (tint === 'hand') { const hide = new T.Mesh(geo, block); hide.renderOrder = 1; skinned.renderOrder = 2; g.add(hide); }
       if (edges) g.add(new T.LineSegments(new T.EdgesGeometry(geo, 28), paint[tint].edge));
       return g;
     };
@@ -122,6 +126,8 @@
         pose = v => {
           trigger.position.x = front - 10 * (1 - v); top.rotation.z = -0.28 * (1 - v);
           measure(trigger.position.x + 1, -36, back, -36, 16, p.closed + 10 * (1 - v));
+          // One hand around the grip, turned on its side, with the first finger on the trigger.
+          return [{ x: back, y: -68, turn: -Math.PI / 2, widths: [p.closed + 10 * (1 - v), 30, 30, 30] }];
         };
       } else {
         const two = p.kind === 'two', arm = 50 * Math.min(p.leverage, 3), R = 8, gap = p.closed - 2 * R;
@@ -163,7 +169,11 @@
           const [ax, ay] = at(up, sx, gap / 2 - 5), [bx, by] = at(down, sx, -gap / 2 + 5);
           if (coil) { coil.position.set(bx, by, 0); coil.scale.y = Math.max(ay - by, 1) / 40; coil.rotation.z = Math.atan2(bx - ax, ay - by); }
           const [cx, cy] = at(up, arm, p.closed / 2), [dx, dy] = at(down, arm, -p.closed / 2);
-          measure(cx, cy, dx, dy, 13, p.closed + r.travel * (1 - c.hand));
+          const wide = p.closed + r.travel * (1 - c.hand);
+          measure(cx, cy, dx, dy, 13, wide);
+          if (two) return [{ x: cx, y: cy, turn: up, widths: [16, 16, 16, 16] }, { x: dx, y: dy, turn: down, widths: [16, 16, 16, 16], under: true }];
+          // The handles are not parallel, so the outer fingers reach further.
+          return [{ x: cx, y: cy, turn: up, widths: [-1.5, -0.5, 0.5, 1.5].map(i => wide + i * 20 * Math.sin(a)) }];
         };
       }
       pose(0);
@@ -171,6 +181,86 @@
       return {
         root, spots, pose, box, center, radius: box.getSize(new T.Vector3()).length() / 2,
         dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); },
+      };
+    }
+
+    // A hand sized from its length. Finger proportions are for index, middle, ring and little finger.
+    const FINGERS = [[0.255, 0.141, 0.125], [0.276, 0.161, 0.130], [0.250, 0.167, 0.130], [0.208, 0.130, 0.120]];
+    const BEND = [80, 104, 68].map(v => v * Math.PI / 180); // a full bend at each joint
+    const bone = (long, a, b) => {
+      const line = [];
+      for (let i = 0; i <= 8; i++) { const t = i / 8 * Math.PI / 2; line.push(new T.Vector2(a * Math.sin(t), -a * Math.cos(t))); }
+      for (let i = 0; i <= 8; i++) { const t = i / 8 * Math.PI / 2; line.push(new T.Vector2(b * Math.cos(t), long + b * Math.sin(t))); }
+      return new T.LatheGeometry(line, 20).rotateX(Math.PI / 2); // points along +z
+    };
+    function buildHand(h, under) {
+      const L = h.length, k = L / 192, wide = 87 * k, puff = h.glove < 0.6 ? 1.25 : h.glove < 1 ? 1.1 : 1, g = new T.Group(), body = new T.Group();
+      // Fingers point along +z here. A right hand is the mirror image, and so is the hand underneath.
+      const flip = (h.side === 'left') !== !!under ? 1 : -1;
+      g.add(body);
+      const palm = 0.45 * L, thick = 11 * k * puff;
+      const s = new T.Shape(), w = wide / 2, n = wide * 0.34;
+      s.moveTo(-w, 0); s.quadraticCurveTo(-w * 1.02, palm * 0.6, -n, palm); s.lineTo(n, palm); s.quadraticCurveTo(w * 1.04, palm * 0.6, w, 0); s.quadraticCurveTo(0, -9 * k, -w, 0);
+      const slab = new T.ExtrudeGeometry(s, { depth: thick, bevelThickness: 7 * k, bevelSize: 5 * k, bevelSegments: 5, curveSegments: 16 });
+      // The palm's near side lies at y = 0 and it runs back from the knuckles at z = 0.
+      slab.rotateX(-Math.PI / 2).translate(0, 7 * k, 0);
+      body.add(solid(slab, 'hand', false));
+      const wrist = new T.CylinderGeometry(n * 0.86, n, 58 * k, 28, 1, true).rotateX(-Math.PI / 2);
+      wrist.scale(1, 0.72, 1).translate(0, 12 * k, -palm - 26 * k);
+      body.add(solid(wrist, 'hand', false));
+      const chains = FINGERS.map((f, i) => {
+        const segs = f.map(v => v * L), radius = [10.2, 9.2, 8.2].map(v => v * k * puff * (i === 3 ? 0.86 : 1) * 0.92);
+        const joints = [];
+        let parent = body;
+        segs.forEach((long, j) => {
+          const o = new T.Group();
+          if (j) o.position.z = segs[j - 1]; else o.position.set((i - 1.5) * wide / 4, 9 * k, 0);
+          const tip = radius[j + 1] || radius[j] * 0.88;
+          o.add(solid(bone(j === 2 ? long - tip : long, radius[j], tip), 'hand', false));
+          parent.add(o); joints.push(o); parent = o;
+        });
+        return { segs, joints, radius: radius[2], now: 0 };
+      });
+      // The thumb lies along the side of the handle, pointing towards the jaws.
+      const spots = [[-wide * 0.3, 6 * k, -palm * 0.72], [-wide * 0.56, -3 * k, -palm * 0.42], [-wide * 0.8, -9 * k, -palm * 0.24], [-wide * 1.02, -11 * k, -palm * 0.14]].map(i => new T.Vector3(...i));
+      for (let i = 0; i < 3; i++) {
+        const long = spots[i].distanceTo(spots[i + 1]), o = new T.Group();
+        o.add(solid(bone(long, [13, 10.5, 9.5][i] * k * puff, [10.5, 9.5, 8][i] * k * puff), 'hand', false));
+        o.position.copy(spots[i]); o.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), spots[i + 1].clone().sub(spots[i]).normalize());
+        body.add(o);
+      }
+
+      const limit = BEND[1] * Math.min(h.bend * 1.05, 1), ahead = 26 * k;
+      return {
+        g,
+        // open: 0 holds the handle, 1 is flat. fist: makes the fullest fist this hand can. lift: distance off the handle.
+        pose({ x, y, turn, widths }, { open = 0, fist = false, lift = 0 }) {
+          g.position.set(x, y, 0); g.rotation.set(under ? Math.PI : 0, 0, turn, 'ZYX');
+          g.scale.z = flip;
+          // Tip the palm forward over a wide handle, so the knuckles come closer.
+          const most = Math.min(Math.max(...widths), h.reach + (widths[0] > 16 ? 0 : 99)), lean = clamp((most - 48 * k) / (62 * k), 0, 1) ** 1.5 * 0.95 * (fist ? 0 : 1 - open);
+          body.rotation.x = lean;
+          body.position.set(0, lift - ahead * Math.sin(lean), ahead * Math.cos(lean));
+          chains.forEach((c, i) => {
+            let a, b, d;
+            if (fist) [a, b, d] = BEND.map(v => v * h.bend);
+            else {
+              // Where the fingertip should end up, seen from the knuckle.
+              const target = Math.min(widths[i], h.reach), ky = 9 * k * Math.cos(lean) + body.position.y - lift, kz = body.position.z + 9 * k * Math.sin(lean);
+              const dy = ky + target + c.radius * 0.9, dz = -c.segs[2] * 0.3 - kz, far = Math.hypot(dy, dz);
+              const [p, q, t] = c.segs, end = bend => { const e = bend * 1.65; return [p + q * Math.cos(bend) + t * Math.cos(e), q * Math.sin(bend) + t * Math.sin(e)]; };
+              let lo = 0, hi = limit;
+              for (let n = 0; n < 22; n++) { const m = (lo + hi) / 2; if (Math.hypot(...end(m)) > far) lo = m; else hi = m; }
+              b = lo; d = b * 0.65;
+              const [ez, ey] = end(b);
+              a = Math.atan2(dy, dz) - Math.atan2(ey, ez) - lean;
+              a = Math.min(a, BEND[0] * 1.35);
+              a += (0.05 - a) * open; b += (0.18 - b) * open; d += (0.1 - d) * open;
+            }
+            c.joints[0].rotation.x = a; c.joints[1].rotation.x = b; c.joints[2].rotation.x = d;
+          });
+        },
+        dispose() { g.traverse(o => o.geometry && o.geometry.dispose()); },
       };
     }
 
@@ -194,9 +284,9 @@
         },
       };
     }
-    function aim(cam, m, yaw, tilt, zoom, aspect, pan) {
-      const far = m.radius * (m.box.max.y - m.box.min.y > m.box.max.x - m.box.min.x ? 0.94 : 0.84) / Math.sin(cam.fov * Math.PI / 360) / Math.min(aspect * 0.8, 1) / zoom;
-      const c = new T.Vector3(m.center.x, m.center.y - m.radius * 0.16, m.center.z);
+    function aim(cam, m, yaw, tilt, zoom, aspect, pan, room = 1) {
+      const far = m.radius * room * (m.box.max.y - m.box.min.y > m.box.max.x - m.box.min.x ? 0.94 : 0.84) / Math.sin(cam.fov * Math.PI / 360) / Math.min(aspect * 0.8, 1) / zoom;
+      const c = new T.Vector3(m.center.x, m.center.y - m.radius * (room > 1 ? 0 : 0.16), m.center.z);
       cam.position.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)).multiplyScalar(far).add(c);
       cam.up.set(0, 1, 0); cam.lookAt(c);
       if (pan) { cam.translateX(pan.x * m.radius); cam.translateY(pan.y * m.radius); }
@@ -226,15 +316,19 @@
       el.classList.add('stage');
       el.innerHTML = `<div class="view" tabindex="0" role="img"></div><div class="tags" aria-hidden="true"></div>
         <div class="bar"><button type="button" data-do="out" aria-label="Zoom out">&minus;</button><button type="button" data-do="in" aria-label="Zoom in">+</button>
-        <button type="button" data-do="spin" aria-pressed="true">Spin</button><button type="button" data-do="labels" aria-pressed="${labels}">Labels</button><button type="button" data-do="home">Reset</button></div>
+        <button type="button" data-do="spin" aria-pressed="true">Spin</button><button type="button" data-do="labels" aria-pressed="${labels}">Labels</button><button type="button" data-do="hand" aria-pressed="true" hidden>Hand</button><button type="button" data-do="home">Reset</button></div>
         <div class="bar squeeze"><button type="button" data-do="play">Squeeze</button><input type="range" min="0" max="1" step="0.005" value="0" aria-label="How far the handle is squeezed"></div>`;
       const box = el.querySelector('.view'), tags = el.querySelector('.tags'), slide = el.querySelector('input');
       const button = k => el.querySelector(`[data-do=${k}]`);
       box.append(gl.domElement);
+      let hands = [], held = null, fist = 0, act = null, showHand = true;
       let model, data, stale = false, spin = !still.matches, v = 0, playing = loop && !still.matches ? 0 : null, seen = true, last = 0, queued = false;
       button('spin').setAttribute('aria-pressed', spin);
 
+      const stop = () => { if (act) { const end = act.end; act = null; end(true); } fist = 0; };
       const setSpin = on => { spin = on; button('spin').setAttribute('aria-pressed', on); wake(); };
+      // Back to the starting view, the short way round.
+      const front = () => { Object.assign(want, HOME, { yaw: HOME.yaw + Math.round((want.yaw - HOME.yaw) / (2 * Math.PI)) * 2 * Math.PI }); wake(); };
       const zoom = k => { want.zoom = clamp(want.zoom * k, 0.6, 6); wake(); };
       const turn = (dx, dy) => { want.yaw -= dx; want.tilt = clamp(want.tilt + dy, -1.4, 1.5); wake(); };
 
@@ -245,7 +339,11 @@
         if (!model && !data) return;
         if (stale) {
           if (model) { scene.remove(model.root); model.dispose(); }
-          model = build(data.p, data.r); scene.add(model.root); ground.fit(model); stale = false;
+          model = build(data.p, data.r); scene.add(model.root); ground.fit(model);
+          for (const h of hands) { scene.remove(h.g); h.dispose(); }
+          hands = data.hand ? (data.p.kind === 'two' && data.hand.second ? [false, true] : [false]).map(u => buildHand(data.hand, u)) : [];
+          for (const h of hands) scene.add(h.g);
+          stale = false;
         }
         if (!still.matches) time.value = now / 1000;
         if (spin) want.yaw += dt * 0.35;
@@ -256,24 +354,44 @@
           if (playing > long + 0.6) { v = 0; playing = loop ? -1.5 : null; }
           v = clamp(v, 0, 1); slide.value = v;
         }
+        // A test is a list of moves. Each one changes how squeezed, lifted and open the hand is.
+        let lift = 0, open = 0, shake = 0;
+        if (act) {
+          act.t += dt;
+          while (act && act.t > act.moves[0].time) {
+            const m = act.moves[0];
+            v = m.to; act.from = { v, lift: m.lift, open: m.open };
+            act.t -= m.time; act.moves.shift(); m.then?.();
+            if (!act.moves.length) { act.end(); act = null; }
+          }
+          if (act) {
+            const m = act.moves[0], t = act.t / m.time, e = t * t * (3 - 2 * t), mix = (a, b) => a + (b - a) * (m.even ? t : e);
+            v = mix(act.from.v, m.to); lift = mix(act.from.lift, m.lift); open = mix(act.from.open, m.open); shake = m.shake || 0;
+            v = clamp(v + shake * Math.sin(now * 0.05) * 0.012, 0, 1);
+          }
+          slide.value = v;
+        }
+        if (fist) fist = Math.max(fist - dt, 0);
+        model.root.visible = !fist;
         let moving = false;
         for (const k in view) {
           const d = want[k] - view[k];
           view[k] += still.matches ? d : d * Math.min(dt * 12, 1);
           if (Math.abs(d) > 0.0005) moving = true;
         }
-        model.pose(v);
+        held = model.pose(v);
+        hands.forEach((h, i) => { h.g.visible = showHand; h.pose(held[i], { lift, open, fist: fist > 0 }); });
         const w = box.clientWidth, h = box.clientHeight;
         if (w && h) {
           const ratio = Math.min(devicePixelRatio, 2);
           if (gl.domElement.width !== Math.round(w * ratio) || gl.domElement.height !== Math.round(h * ratio)) { gl.setPixelRatio(ratio); gl.setSize(w, h); }
-          aim(cam, model, view.yaw, view.tilt, view.zoom, w / h, view);
-          const on = button('labels').getAttribute('aria-pressed') === 'true';
+          aim(cam, model, view.yaw, view.tilt, view.zoom, w / h, view, hands.length && showHand ? 1.25 : 1);
+          const on = !fist && button('labels').getAttribute('aria-pressed') === 'true';
           model.root.children[0].visible = on;
           gl.render(scene, cam);
           tag(on, w, h);
         }
-        if (seen && (!still.matches || moving || playing !== null)) wake();
+        if (seen && (!still.matches || moving || playing !== null || act || fist)) wake();
       }
       function tag(on, w, h) {
         if (tags.children.length !== model.spots.length) tags.innerHTML = model.spots.map(() => '<span></span>').join('');
@@ -309,7 +427,7 @@
       };
       box.onpointerup = box.onpointercancel = e => down.delete(e.pointerId);
       box.oncontextmenu = e => e.preventDefault();
-      box.ondblclick = () => { Object.assign(want, HOME); wake(); };
+      box.ondblclick = front;
       box.addEventListener('wheel', e => {
         if (!wheel && !e.ctrlKey) return;
         const k = Math.exp(-clamp(e.deltaY, -120, 120) * 0.0022), next = clamp(want.zoom * k, 0.6, 6);
@@ -318,23 +436,55 @@
         e.preventDefault(); zoom(k);
       }, { passive: false });
       box.onkeydown = e => {
-        const act = { ArrowLeft: () => turn(-0.15, 0), ArrowRight: () => turn(0.15, 0), ArrowUp: () => turn(0, 0.12), ArrowDown: () => turn(0, -0.12), '+': () => zoom(1.2), '=': () => zoom(1.2), '-': () => zoom(1 / 1.2), 0: () => { Object.assign(want, HOME); wake(); } }[e.key];
+        const act = { ArrowLeft: () => turn(-0.15, 0), ArrowRight: () => turn(0.15, 0), ArrowUp: () => turn(0, 0.12), ArrowDown: () => turn(0, -0.12), '+': () => zoom(1.2), '=': () => zoom(1.2), '-': () => zoom(1 / 1.2), 0: front }[e.key];
         if (act && !e.ctrlKey && !e.metaKey) { e.preventDefault(); setSpin(false); act(); }
       };
       el.addEventListener('click', e => {
         const k = e.target.dataset.do;
         if (k === 'in') zoom(1.3); else if (k === 'out') zoom(1 / 1.3);
         else if (k === 'spin') setSpin(!spin);
-        else if (k === 'home') { Object.assign(want, HOME, { yaw: HOME.yaw + Math.round((want.yaw - HOME.yaw) / (2 * Math.PI)) * 2 * Math.PI }); setSpin(false); }
+        else if (k === 'home') { front(); setSpin(false); }
         else if (k === 'labels') { e.target.setAttribute('aria-pressed', e.target.getAttribute('aria-pressed') !== 'true'); wake(); }
-        else if (k === 'play') { playing = 0; wake(); }
+        else if (k === 'hand') { showHand = !showHand; e.target.setAttribute('aria-pressed', showHand); wake(); }
+        else if (k === 'play') { stop(); playing = 0; wake(); }
       });
-      slide.oninput = () => { playing = null; v = +slide.value; wake(); };
+      slide.oninput = () => { stop(); playing = null; v = +slide.value; wake(); };
       const sized = new ResizeObserver(wake); sized.observe(box);
       const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); watch.observe(box);
 
       return {
-        set(p, r, text) { data = { p: { ...p }, r }; stale = true; box.setAttribute('aria-label', text || `${p.name} hologram`); wake(); },
+set(p, r, text, hand = null) {
+          stop(); data = { p: { ...p }, r, hand: hand && { ...hand } }; stale = true; v = +slide.value; button('hand').hidden = !hand;
+          box.setAttribute('aria-label', text || `${p.name} hologram`); wake();
+        },
+        // Shows the fullest fist this hand can make, without the handle, for a moment.
+        fist() { if (!still.matches) { stop(); fist = 1.6; wake(); } },
+        // Plays a result from Hand.test. say(n) is called as step n is reached, and end() when it is over.
+        test(k, say, end) {
+          stop(); playing = null; v = 0; setSpin(false); front();
+          const n = k.r.squeezes, failed = k.steps.findIndex(s => s.state === 'fail');
+          const rest = { lift: 0, open: 0 }, moves = [
+            { time: 0.5, to: 0, lift: 70, open: 1 },
+            { time: 1, to: 0, ...rest, then: () => say(0) },
+          ];
+          if (failed === 0) moves.push({ time: 1.4, to: 0, ...rest, shake: 0 });
+          else if (failed === 1) moves.push({ time: 0.9, to: 0.03, ...rest, shake: 1, then: () => say(1) }, { time: 1, to: 0.03, ...rest, shake: 1 });
+          else {
+            // With a ratchet, the first pull is 70% of the first squeeze.
+            const full = failed === 2 ? k.stall * (n > 1 ? 0.7 / n : 1) : 1;
+            moves.push({ time: 0.35, to: Math.min(0.08, full), ...rest, then: () => say(1) });
+            moves.push({ time: Math.max(1.1 * n * full, 0.4), to: full, ...rest, even: n > 1, then: () => say(2) });
+            if (failed === 2) moves.push({ time: 1.2, to: full, ...rest, shake: 1 });
+            else {
+              const slow = k.verdict === 'tiring';
+              for (let i = 0; i < 2; i++) moves.push({ time: 0.4, to: 0, ...rest }, { time: (slow ? 1.1 + i * 0.5 : 0.6) * n, to: 1, ...rest, even: n > 1, shake: slow ? 0.6 : 0 });
+              moves[moves.length - 1].then = () => say(3);
+              moves.push({ time: 0.5, to: 0, ...rest });
+            }
+          }
+          if (still.matches) { [0, 1, 2, 3].forEach(say); v = failed > -1 ? 0 : 1; slide.value = v; end(); wake(); return; }
+          act = { t: 0, moves, from: { v: 0, lift: 70, open: 1 }, end }; wake();
+        },
       };
     };
   }
