@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who can squeeze it</title>
-<meta name="description" content="Enter the squeeze force a medical device needs and see what share of adults could not manage it.">
+<meta name="description" content="Enter the squeeze force a medical device needs and see what share of adults could not manage it. Then design handles that fit them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <main>
 <section class="band top">
   <h1>Who can squeeze it?</h1>
-  <p class="lead">Enter the squeeze force your device needs. The chart shows who would be left out.</p>
+  <p class="lead">Enter the squeeze force your device needs. The chart shows who would be left out. Then <a href="#designer">design a handle that fits</a>.</p>
 
   <div class="tool">
     <form id="form">
@@ -52,7 +52,7 @@
     </form>
 
     <div class="result">
-      <p id="answer" aria-live="polite"></p>
+      <p id="answer" class="answer" aria-live="polite"></p>
       <figure>
         <div class="who"><strong>Women</strong> <span id="wtext"></span></div>
         <svg id="wchart" role="img"></svg>
@@ -63,6 +63,69 @@
       <p id="target"></p>
     </div>
   </div>
+</section>
+
+<section class="band" id="problems">
+  <h2>What makes a handle hard to use</h2>
+  <div class="cols facts">
+    <article><b>1 in 2</b><h3>Arthritis</h3><p>About half of US adults aged 65 and over have arthritis (<a href="https://www.cdc.gov/mmwr/volumes/70/wr/mm7040a2.htm">CDC</a>). In a small study, women with hand arthritis had about a third of the grip of healthy women (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4060090/">study</a>).</p></article>
+    <article><b>44% weaker</b><h3>A handle that is too wide</h3><p>Women surgeons squeezed 266 newtons on a grip meter but only 148 on a stapler with an 11 cm handle (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10462557/">review</a>).</p></article>
+    <article><b>53% vs 32%</b><h3>Small hands</h3><p>That is the share of surgeons with small and larger hands who reported trouble with laparoscopic tools (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10462557/">same review</a>).</p></article>
+    <article><b>82% weaker</b><h3>After a stroke</h3><p>The affected hand had 82% less grip than the other hand in one group of stroke survivors (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3299934/">study</a>).</p></article>
+    <article><b>28%</b><h3>Repeated squeezing</h3><p>If the hand works a quarter of the time, each effort should stay below about 28% of full strength (<a href="https://ergoweb.com/an-equation-to-predict-maximum-acceptable-efforts-for-repetitive-tasks/">Potvin equation</a>).</p></article>
+    <article><b>11 to 50% weaker</b><h3>Gloves and bent wrists</h3><p>Five kinds of work glove cut grip by 11 to 50% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5750924/">study</a>). A poorly angled wrist cost about a quarter to a third (<a href="https://mayoclinic.elsevierpure.com/en/publications/the-relationship-between-wrist-position-grasp-size-and-grip-stren">study</a>).</p></article>
+  </div>
+</section>
+
+<section class="band top" id="designer">
+  <h2>Design a handle that fits</h2>
+  <p class="lead">Describe the people and the job. Then change the prototypes until fewer people are left out.</p>
+  <div class="panel people" id="people">
+    <div class="field"><label for="mode">Design for</label><select id="mode"><option value="group">A group of people</option><option value="person">One person</option></select></div>
+    <div class="field group"><label for="sex">Who</label><select id="sex"><option value="both">Women and men</option><option value="women">Women</option><option value="men">Men</option></select></div>
+    <div class="field group"><span class="label">Ages</span><div class="row"><select id="dfrom" aria-label="Youngest age"></select><span>to</span><select id="dto" aria-label="Oldest age"></select></div></div>
+    <div class="field person"><label for="grip">Their strongest grip: <output id="gripout"></output></label><input id="grip" type="range" min="2" max="70" step="1"></div>
+    <div class="field group"><label for="cond">Hand condition</label><select id="cond"><option value="1">None</option><option value="0.33">Hand arthritis</option><option value="0.18">Weaker hand after a stroke</option><option value="">Set it myself</option></select></div>
+    <div class="field group"><label for="strength">Muscle strength for their age: <output id="strengthout"></output></label><input id="strength" type="range" min="0.05" max="1.3" step="0.01"></div>
+    <div class="field"><label for="hand">Hand length: <output id="handout"></output></label><input id="hand" type="range" min="155" max="215" step="1"></div>
+    <div class="field"><label for="reach">Widest they can open: <output id="reachout"></output></label><input id="reach" type="range" min="50" max="120" step="1"></div>
+    <div class="field"><label for="glove">Gloves</label><select id="glove"><option value="1">None</option><option value="0.89">Light work gloves</option><option value="0.5">Heavy work gloves</option></select></div>
+    <div class="field"><label for="wrist">Wrist</label><select id="wrist"><option value="1">Held at a natural angle</option><option value="0.71">Bent by the tool</option></select></div>
+    <div class="field"><label for="pace">How often it is used</label><select id="pace"><option value="0">One time only</option><option value="1">Once an hour</option><option value="10">10 times an hour</option><option value="60">Once a minute</option><option value="240">4 times a minute</option></select></div>
+    <div class="field"><label for="dforce">Force the job needs: <output id="dforceout"></output></label><input id="dforce" type="range" min="1" max="80" step="0.5"></div>
+    <div class="field"><label for="travel">Hand travel it needs: <output id="travelout"></output></label><input id="travel" type="range" min="5" max="40" step="1"></div>
+    <label class="tick"><input id="onehand" type="checkbox"> Only one hand is free</label>
+  </div>
+
+  <h3 id="cardshead">Prototypes</h3>
+  <div id="cards" role="group" aria-labelledby="cardshead"></div>
+  <div class="row add"><label for="kind">Add another</label><select id="kind"></select><button type="button" id="add">Add prototype</button></div>
+
+  <div class="tool" id="editor">
+    <form id="dform">
+      <div class="field"><label for="pname">Name</label><input id="pname" maxlength="40" autocomplete="off"></div>
+      <div class="field" data-for="plain long ratchet two"><label for="pleverage">Leverage: <output id="pleverageout"></output></label><input id="pleverage" type="range" min="1" step="0.1"></div>
+      <div class="field" data-for="ratchet"><label for="psqueezes">Squeezes for each use: <output id="psqueezesout"></output></label><input id="psqueezes" type="range" min="2" max="6" step="1"></div>
+      <div class="field" data-for="power"><label for="ptrigger">Trigger force: <output id="ptriggerout"></output></label><input id="ptrigger" type="range" min="0.5" max="10" step="0.5"></div>
+      <div class="field"><label for="pclosed">Width when closed: <output id="pclosedout"></output></label><input id="pclosed" type="range" min="35" max="75" step="1"></div>
+      <div class="field"><label for="plength">Handle length: <output id="plengthout"></output></label><input id="plength" type="range" min="70" max="160" step="5"></div>
+      <div class="field"><label for="pweight">Tool weight: <output id="pweightout"></output></label><input id="pweight" type="range" min="0.1" max="3" step="0.1"></div>
+      <label class="tick"><input id="psoft" type="checkbox"> Soft, non-slip cover</label>
+      <label class="tick"><input id="pspring" type="checkbox"> Springs back open</label>
+      <button type="button" id="fit" class="main">Fit it to these people</button>
+      <div class="row"><button type="button" id="undo">Undo</button><button type="button" id="copy">Duplicate</button><button type="button" id="remove">Remove</button></div>
+      <button type="button" id="dreset">Start the designer over</button>
+    </form>
+    <div class="result">
+      <p class="answer" id="danswer" aria-live="polite"></p>
+      <svg id="big" role="img"></svg>
+      <p id="why"></p>
+      <h3>Handle checks</h3>
+      <ul id="checks"></ul>
+      <button type="button" id="summary">Copy a summary</button> <span id="copied" role="status"></span>
+    </div>
+  </div>
+  <p class="note">These are estimates for comparing ideas, not test results. The levers are treated as perfect, with no friction. Grip losses from different studies are multiplied together, which nobody has checked. Handle length, weight, cover and spring change the checks but not the percentages.</p>
 </section>
 
 <section class="band">
@@ -80,14 +143,17 @@
     <li>It is an early design check. It does not show that a device is safe, comfortable or approved.</li>
     <li>It covers a whole-hand squeeze. Thumb, pinch and pull devices need different data.</li>
     <li>The survey measured the general US public. People who could not hold the grip meter were not tested, so the real number left out is higher.</li>
-    <li>Handle width, gloves, wrist angle, pain and repeated use also matter, and they are not in these numbers.</li>
+    <li>The first chart leaves out handle width, gloves, wrist angle and repeated use. The designer estimates them. Neither one covers pain, shaking or numb fingers.</li>
   </ul>
   <h2>Where the numbers come from</h2>
   <p>Strongest single squeeze from either hand, for <span id="count"></span> adults in the US <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm">NHANES survey</a>, 2011 to 2014, weighted to match the US population. The stapler and suggested-limit examples come from <a href="https://www.sciencedirect.com/science/article/pii/S277250142500017X">a study of 220 surgeons</a>.</p>
+  <p>Handle checks follow <a href="https://www.cdc.gov/niosh/docs/2004-164/pdfs/2004-164.pdf">NIOSH</a> and <a href="https://www.ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html">CCOHS</a> hand tool advice. The effect of handle width comes from <a href="https://www.ergo.wisc.edu/wp-content/uploads/sites/673/2020/04/Oh-and-Radwin-1993.pdf">Oh and Radwin</a>, <a href="https://www.longdom.org/open-access/optimal-handle-grip-span-for-maximum-hand-grip-strength-and-accurate-grip-control-strength-exertion-according-to-individ-14364.html">a grip span study</a> and the stapler result above. Two-handed strength comes from <a href="https://www.sciencedirect.com/science/article/abs/pii/S0169814198001061">a study of 19 young women</a>.</p>
 </section>
 </main>
 <script src="data.js"></script>
 <script src="model.js"></script>
+<script src="design.js"></script>
 <script src="app.js"></script>
+<script src="designer.js"></script>
 </body>
 </html>

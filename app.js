@@ -3,7 +3,7 @@
   const AGES = [20, 30, 40, 50, 60, 70, 80];
   const START = { kg: 25, unit: 'kg', from: 20, to: 80, lever: 1, effort: 1 };
   const KEY = 'who-can-squeeze-it';
-  let s = { ...START };
+  let s = { ...START }, changed = null;
   try { s = { ...s, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* storage is off */ }
 
   const names = { kg: 'kg', N: 'newtons', lb: 'pounds' };
@@ -55,6 +55,7 @@
     $('levernote').textContent = s.lever === 1 ? 'More leverage means less squeeze.'
       : `The squeeze drops to ${show(s.kg / s.lever)}, but the hand moves ${s.lever} times as far.`;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage is off */ }
+    if (changed) changed();
   }
 
   function fill(skip) {
@@ -79,6 +80,9 @@
   $('form').onsubmit = e => e.preventDefault();
   $('reset').onclick = () => { s = { ...START }; fill(); };
   for (const b of document.querySelectorAll('[data-kg]')) b.onclick = () => { s.kg = +b.dataset.kg; fill(); };
+
+  // Shared with designer.js, so both parts use the same force and unit.
+  globalThis.App = { state: () => s, show, percent, setForce(kg) { s.kg = kg; fill(); }, onChange(fn) { changed = fn; } };
 
   new ResizeObserver(draw).observe($('wchart'));
   fill();
