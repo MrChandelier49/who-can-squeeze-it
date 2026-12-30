@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The science</title>
+<meta name="description" content="How muscle, tendons and levers turn effort into a squeeze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">Who can squeeze it?</a><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html">Check a force</a><a href="limits.html">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html" aria-current="page">The science</a><a href="sources.html">Sources</a></nav></header>
+<main>
+<section class="band">
+  <h1>Why a squeeze runs out</h1>
+  <p class="lead">A squeeze passes through three stages: muscle makes the force, tendons carry it to the fingers, and the handle turns it into work.</p>
+  <div class="cols">
+    <article><p class="huge">32 N</p><h3>Muscle size sets the limit</h3><p>Muscle makes roughly 32 newtons for each square centimeter of its cross-section (<a href="https://bpb-us-w1.wpmucdn.com/sites.usc.edu/dist/a/37/files/2024/01/MusclePhysiologyEncycCompNeurosci-trimmed-263d00fa488f66fa.pdf">USC chapter</a>). That figure is nearly the same in women and men, so the gap in the chart mostly reflects muscle size (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4796180">review</a>).</p></article>
+    <article><p class="huge">4 mm</p><h3>The forearm does the pulling</h3><p>Forearm muscles pull long tendons that bend the fingers. The deep tendon sits only about 4 mm from the last finger joint (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6151132/">finger model</a>), so it has to pull much harder than the fingertip presses.</p></article>
+    <article><p class="huge">2 for 1</p><h3>The handle is a lever</h3><p>Twice the leverage needs half the squeeze, but the hand moves twice as far. That is why a longer handle helps only while a small hand can still reach around it.</p></article>
+  </div>
+</section>
+<section class="band field">
+  <h2>Try the lever</h2>
+  <div class="lab">
+    <div id="labholo"></div>
+    <div>
+      <div class="side-field"><label for="lableverage">Leverage: <output id="lableverageout"></output></label><input id="lableverage" type="range" min="1" max="3" step="0.1" value="1.5"></div>
+      <div class="bars"><p>Squeeze needed <b id="labforce"></b></p><i><s id="labforcebar"></s></i><p>Distance the hand moves <b id="labtravel"></b></p><i><s id="labtravelbar" class="cool"></s></i></div>
+      <p>The device needs the same work either way. Leverage only trades force for distance. This example assumes a 25 kg job, 15 mm of travel and no friction.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>An early design check. It does not show that a device is safe, comfortable or approved.</p><p><a href="sources.html">Sources and limits</a> <a href="https://github.com/MrChandelier49/who-can-squeeze-it">Code on GitHub</a></p></footer>
+<script src="model.js"></script>
+<script src="design.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="holo.js"></script>
+<script src="science.js"></script>
+</body>
+</html>

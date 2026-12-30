@@ -1,12 +1,14 @@
 # Who can squeeze it?
 
-Many medical devices only work if you squeeze a handle hard enough. This web page shows what share of adults couldn't manage a given squeeze, so a design team can catch the problem early. It is made for bioengineering students first.
+Many medical devices only work if you squeeze a handle hard enough. This website shows what share of adults couldn't manage a given squeeze, so a design team can catch the problem early. It is made for bioengineering students first.
 
 It is an early design check. It does not show that a device is safe, comfortable or approved.
 
 ## Use it
 
-Open `index.html` in a browser. There is nothing to install.
+Visit https://mrchandelier49.github.io/who-can-squeeze-it/, or open `index.html` in a browser. There is nothing to install.
+
+On the **Check a force** page:
 
 1. Enter the squeeze force the device needs.
 2. Choose the ages of the people who will use it.
@@ -15,11 +17,18 @@ Open `index.html` in a browser. There is nothing to install.
 
 ## Design a handle
 
-The second half of the page compares handle prototypes: a plain lever, a long lever, a ratchet, a two-handed handle and a powered one. You can change each one, copy it or add more.
+The **Design a handle** page compares handle prototypes, drawn as 3D holograms: a plain lever, a long lever, a ratchet, a two-handed handle and a powered one. You can change each one, copy it or add more.
 
 1. Describe the people: sex, age, hand condition, muscle strength, hand length, how wide the hand opens, gloves and wrist angle. Or switch to one person and set their grip.
 2. Describe the job: force, hand travel and how often it is used.
 3. Pick a prototype and change its leverage, width, squeezes and more. **Fit it to these people** searches for the settings that leave out the fewest people.
+
+The holograms are drawn to size from the prototype's settings, with 10 mm floor squares:
+
+- Drag to spin. Scroll, pinch or use the buttons to zoom. Hold Shift and drag to slide.
+- With the hologram selected, the arrow keys turn it, `+` and `-` zoom, and `0` resets the view.
+- **Squeeze** plays one full use. The slider holds the handle at any point.
+- Jaw shapes, the gear and the motor are only there to show the idea. If the browser can't draw 3D, a flat drawing takes their place.
 
 ### How the estimate works
 
@@ -50,12 +59,19 @@ People who could not hold the grip meter were not tested, so the real share left
 
 | File | What it does |
 | --- | --- |
-| `index.html`, `style.css` | The page and its look |
-| `app.js` | Controls and charts |
+| `index.html` and `home.js` | Home page |
+| `check.html` and `check.js` | Force check and charts |
+| `limits.html` | What makes a handle hard to use |
+| `design.html` and `designer.js` | The prototype designer's controls |
+| `science.html` and `science.js` | Muscle, tendons and levers |
+| `sources.html` | Sources and limits |
+| `style.css` | The look of every page |
+| `shared.js` | The force and unit the pages share, kept in the browser |
+| `holo.js` | The hologram viewer |
 | `model.js` | The calculations for the first chart |
 | `design.js` | The calculations for the prototypes |
-| `designer.js` | The prototype designer's controls and drawings |
 | `data.js` | Grip strength figures, made by `tools/make_data.py` |
+| `vendor/three.min.js` | [three.js](https://threejs.org) 0.149.0, the 3D library, under the MIT license |
 | `test/` | Checks, run with `node --test test/*.test.js` |
 
 To rebuild `data.js`, download the four NHANES files named in `tools/make_data.py` into a folder and run `python3 tools/make_data.py FOLDER` (needs pandas).

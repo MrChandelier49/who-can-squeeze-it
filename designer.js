@@ -14,7 +14,9 @@
   } catch { /* storage is off */ }
 
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const { state, show, percent, setForce } = App;
+  const { state, show, percent } = App;
+  const stage = Holo.stage($('holo'), { wheel: true });
+  $('big').toggleAttribute('hidden', !!stage); $('holo').hidden = $('hint').hidden = !stage;
   const now = () => d.list[d.pick];
   const user = () => ({
     person: d.mode === 'person', grip: d.grip, strength: d.strength, hand: d.hand, reach: d.reach,
@@ -29,6 +31,7 @@
   $('kind').innerHTML = Object.entries(D.KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
 
   // Side view in millimetres. Orange is the part the hand moves.
+  // Only used where the browser can't draw holograms.
   function drawing(p, r, labels) {
     const arm = D.TRAVEL_ARM * (p.kind === 'power' ? 1 : Math.min(p.leverage, 3));
     const px = 58, py = 34, end = px + arm + p.length / 2, from = Math.max(px + 8, px + arm - p.length / 2);
@@ -79,9 +82,11 @@
       const r = rated[i], k = D.KINDS[p.kind];
       const score = d.mode === 'person' && !r.blocked.length ? r.load : r.out + (r.blocked.length ? 9 : 0);
       return `<button type="button" class="card" data-i="${i}" aria-pressed="${i === d.pick}">`
-        + `<svg viewBox="0 0 320 ${Math.max(190, box(p, r))}" aria-hidden="true">${drawing(p, r)}</svg><strong>${esc(p.name)}</strong>`
+        + (stage ? '<canvas width="400" height="240"></canvas>' : `<svg viewBox="0 0 320 ${Math.max(190, box(p, r))}" aria-hidden="true">${drawing(p, r)}</svg>`)
+        + `<strong>${esc(p.name)}</strong>`
         + `<span class="big">${headline(r)}</span><span>${esc(caption(r))}${score === low && score < 1 ? ', the lowest here' : ''}</span><em>${k.cost}</em></button>`;
     }).join('');
+    if (stage) for (const [i, c] of [...$('cards').querySelectorAll('canvas')].entries()) Holo.thumb(c, d.list[i], rated[i]);
   }
 
   function answer(p, r) {
@@ -106,7 +111,7 @@
     for (const e of document.querySelectorAll('#people .person')) e.hidden = !person;
     for (const e of document.querySelectorAll('[data-for]')) e.hidden = !e.dataset.for.split(' ').includes(p.kind);
     const set = (id, v) => { if (document.activeElement !== $(id) || $(id).type !== 'text') $(id).value = v; };
-    for (const [id, v] of Object.entries({ mode: d.mode, sex: d.sex, dfrom: d.from, dto: d.to, grip: d.grip, strength: d.strength, hand: d.hand, reach: d.reach, glove: d.glove, wrist: d.wrist, pace: d.pace, dforce: state().kg, travel: d.travel })) set(id, v);
+    for (const [id, v] of Object.entries({ mode: d.mode, sex: d.sex, dfrom: d.from, dto: d.to, grip: d.grip, strength: d.strength, hand: d.hand, reach: d.reach, glove: d.glove, wrist: d.wrist, pace: d.pace, dforce: state().kg, dunit: state().unit, travel: d.travel })) set(id, v);
     $('cond').value = ['1', '0.33', '0.18'].includes(String(d.strength)) ? String(d.strength) : '';
     $('onehand').checked = d.oneHand;
     $('pleverage').max = Math.max(D.maxLeverage(p.kind), 1.1);
@@ -122,6 +127,8 @@
     const said = answer(p, r);
     $('danswer').textContent = `${p.name}: ${said[0].toLowerCase()}${said.slice(1)}`;
     $('why').textContent = reason(p, r);
+    const told = `Hologram of ${p.name}, ${p.closed} mm wide closed and ${Math.round(r.open)} mm open.`;
+    if (stage) stage.set(p, r, told);
     $('big').setAttribute('viewBox', `0 0 320 ${box(p, r) + 18}`);
     $('big').setAttribute('aria-label', `Side view of ${p.name}, ${p.closed} mm wide closed and ${Math.round(r.open)} mm open.`);
     $('big').innerHTML = drawing(p, r, true);
@@ -140,7 +147,8 @@
   on('cond', t => { if (t.value) d.strength = +t.value; else { d.strength = 0.6; $('strength').focus(); } });
   for (const id of ['grip', 'strength', 'hand', 'reach', 'glove', 'wrist', 'pace', 'travel']) on(id, t => { d[id] = +t.value; });
   on('onehand', t => { d.oneHand = t.checked; });
-  $('dforce').addEventListener('input', e => setForce(+e.target.value));
+  $('dforce').addEventListener('input', e => App.set({ kg: +e.target.value }));
+  $('dunit').addEventListener('change', e => App.set({ unit: e.target.value }));
   for (const f of ['leverage', 'squeezes', 'trigger', 'closed', 'length', 'weight']) {
     $('p' + f).addEventListener('pointerdown', keep);
     on('p' + f, t => { now()[f] = +t.value; });

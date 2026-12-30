@@ -1,18 +1,11 @@
+// The "Check a force" page: controls and the two charts.
 {
   const $ = id => document.getElementById(id);
   const AGES = [20, 30, 40, 50, 60, 70, 80];
-  const START = { kg: 25, unit: 'kg', from: 20, to: 80, lever: 1, effort: 1 };
-  const KEY = 'who-can-squeeze-it';
-  let s = { ...START }, changed = null;
-  try { s = { ...s, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* storage is off */ }
-
-  const names = { kg: 'kg', N: 'newtons', lb: 'pounds' };
-  const show = kg => `${+Model.fromKg(kg, s.unit).toFixed(s.unit === 'kg' ? 1 : 0)} ${names[s.unit]}`;
-  const percent = x => x > 0 && x < 0.01 ? 'under 1%' : x > 0.99 && x < 1 ? 'over 99%' : `${Math.round(x * 100)}%`;
+  const { state, show, percent, set } = App;
 
   $('from').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a}</option>`).join('');
   $('to').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a + 9}</option>`).join('');
-  $('count').textContent = GRIP.tested.toLocaleString('en-US');
 
   function chart(svg, groups, need, label, top) {
     const W = svg.clientWidth || 600, H = 150, base = H - 24, max = 80, step = 2;
@@ -39,6 +32,7 @@
   }
 
   function draw() {
+    const s = state();
     const need = Model.gripNeeded(s.kg, s.lever, s.effort);
     const women = Model.pick(GRIP, 'women', s.from, s.to), men = Model.pick(GRIP, 'men', s.from, s.to);
     const w = Model.shareBelow(women, need), m = Model.shareBelow(men, need);
@@ -54,12 +48,11 @@
     $('leverout').textContent = s.lever === 1 ? 'no change' : `${s.lever} times the leverage`;
     $('levernote').textContent = s.lever === 1 ? 'More leverage means less squeeze.'
       : `The squeeze drops to ${show(s.kg / s.lever)}, but the hand moves ${s.lever} times as far.`;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage is off */ }
-    if (changed) changed();
   }
 
-  function fill(skip) {
-    if (skip !== 'force') $('force').value = +Model.fromKg(s.kg, s.unit).toFixed(1);
+  function fill() {
+    const s = state();
+    if (document.activeElement !== $('force')) $('force').value = +Model.fromKg(s.kg, s.unit).toFixed(1);
     $('slide').value = s.kg;
     $('slide').setAttribute('aria-valuetext', show(s.kg));
     for (const id of ['unit', 'from', 'to', 'lever', 'effort']) $(id).value = s[id];
@@ -68,22 +61,21 @@
 
   $('force').oninput = e => {
     const v = parseFloat(e.target.value);
-    if (v > 0) { s.kg = Model.toKg(v, s.unit); fill('force'); }
+    if (v > 0) set({ kg: Model.toKg(v, state().unit) });
   };
-  $('force').onblur = () => fill();
-  $('slide').oninput = e => { s.kg = +e.target.value; fill(); };
-  $('unit').onchange = e => { s.unit = e.target.value; fill(); };
-  $('from').onchange = e => { s.from = +e.target.value; s.to = Math.max(s.to, s.from); fill(); };
-  $('to').onchange = e => { s.to = +e.target.value; s.from = Math.min(s.from, s.to); fill(); };
-  $('lever').oninput = e => { s.lever = +e.target.value; fill(); };
-  $('effort').onchange = e => { s.effort = +e.target.value; fill(); };
+  $('force').onblur = fill;
+  $('slide').oninput = e => set({ kg: +e.target.value });
+  $('unit').onchange = e => set({ unit: e.target.value });
+  $('from').onchange = e => set({ from: +e.target.value, to: Math.max(state().to, +e.target.value) });
+  $('to').onchange = e => set({ to: +e.target.value, from: Math.min(state().from, +e.target.value) });
+  $('lever').oninput = e => set({ lever: +e.target.value });
+  $('effort').onchange = e => set({ effort: +e.target.value });
   $('form').onsubmit = e => e.preventDefault();
-  $('reset').onclick = () => { s = { ...START }; fill(); };
-  for (const b of document.querySelectorAll('[data-kg]')) b.onclick = () => { s.kg = +b.dataset.kg; fill(); };
+  $('reset').onclick = App.reset;
+  for (const b of document.querySelectorAll('[data-kg]')) b.onclick = () => set({ kg: +b.dataset.kg });
 
-  // Shared with designer.js, so both parts use the same force and unit.
-  globalThis.App = { state: () => s, show, percent, setForce(kg) { s.kg = kg; fill(); }, onChange(fn) { changed = fn; } };
-
-  new ResizeObserver(draw).observe($('wchart'));
+  App.onChange(fill);
+  const sized = new ResizeObserver(draw);
+  sized.observe($('wchart'));
   fill();
 }

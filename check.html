@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a force</title>
+<meta name="description" content="Enter a squeeze force and see what share of US adults could not manage it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">Who can squeeze it?</a><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html" aria-current="page">Check a force</a><a href="limits.html">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a></nav></header>
+<main>
+<section class="band">
+  <h1>Check a force</h1>
+  <p class="lead">Enter the squeeze force your device needs. The chart shows who would be left out.</p>
+  <div class="tool">
+    <form id="form">
+      <div class="field">
+        <label for="force">Squeeze force the device needs</label>
+        <div class="row">
+          <input id="force" type="number" min="0" step="any" inputmode="decimal">
+          <select id="unit" aria-label="Unit"><option value="kg">kg</option><option value="N">newtons</option><option value="lb">pounds</option></select>
+        </div>
+        <input id="slide" type="range" min="1" max="80" step="0.5" aria-label="Squeeze force">
+        <div class="row presets">
+          <button type="button" data-kg="42">Stiff surgical stapler</button>
+          <button type="button" data-kg="11">Study's suggested limit</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="agelabel">Ages of the people using it</span>
+        <div class="row" role="group" aria-labelledby="agelabel">
+          <select id="from" aria-label="Youngest age"></select><span>to</span><select id="to" aria-label="Oldest age"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lever">Make the handle longer: <output id="leverout"></output></label>
+        <input id="lever" type="range" min="1" max="3" step="0.1">
+        <small id="levernote"></small>
+      </div>
+      <div class="field">
+        <label for="effort">How hard people should have to try</label>
+        <select id="effort">
+          <option value="1">As hard as they can, once</option>
+          <option value="0.5">Half of their strength</option>
+          <option value="0.3">30% of their strength</option>
+        </select>
+      </div>
+      <button type="button" id="reset">Start over</button>
+    </form>
+
+    <div class="result">
+      <p id="answer" class="answer" aria-live="polite"></p>
+      <figure>
+        <div class="who"><strong>Women</strong> <span id="wtext"></span></div>
+        <svg id="wchart" role="img"></svg>
+        <div class="who"><strong>Men</strong> <span id="mtext"></span></div>
+        <svg id="mchart" role="img"></svg>
+        <figcaption>Each bar is the share of people whose strongest squeeze falls in that range. Orange bars are people below the grip needed.</figcaption>
+      </figure>
+      <p id="target"></p>
+    </div>
+  </div>
+  <p class="next">Too many people left out? <a href="design.html">Design a handle for this force</a></p>
+</section>
+</main>
+<footer><p>An early design check. It does not show that a device is safe, comfortable or approved.</p><p><a href="sources.html">Sources and limits</a> <a href="https://github.com/MrChandelier49/who-can-squeeze-it">Code on GitHub</a></p></footer>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="shared.js"></script>
+<script src="check.js"></script>
+</body>
+</html>
