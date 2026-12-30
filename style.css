@@ -157,6 +157,11 @@ article p{margin:0}
 .bars i{border-color:#fff;background:none}
 .bars s{background:var(--out)}.bars .cool{background:#fff}
 
+/* About */
+.maker h1{font-size:clamp(44px,5.6vw,84px);line-height:.9}
+.maker .lead{color:var(--ink);font-size:24px;margin-bottom:20px}.maker .row{margin-top:28px}
+.jobs{padding-block:0}.maker~.split>p{margin:0}.jobs article>p{color:var(--dim)}
+
 /* Designer */
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);overflow-x:auto;border:var(--rule);background:var(--sheet);margin-bottom:14px;scroll-snap-type:x proximity}
 .card{display:grid;gap:3px;align-content:start;text-align:left;background:none;border:0;border-right:1px solid var(--ink);padding:0 16px 16px;scroll-snap-align:start}
