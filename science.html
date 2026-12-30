@@ -29,7 +29,7 @@
     <div>
       <div class="side-field"><label for="lableverage">Leverage: <output id="lableverageout"></output></label><input id="lableverage" type="range" min="1" max="3" step="0.1" value="1.5"></div>
       <div class="bars"><p>Squeeze needed <b id="labforce"></b></p><i><s id="labforcebar"></s></i><p>Distance the hand moves <b id="labtravel"></b></p><i><s id="labtravelbar" class="cool"></s></i></div>
-      <p>The device needs the same work either way. Leverage only trades force for distance. This example assumes a 25 kg job, 15 mm of travel and no friction.</p>
+      <p>The device needs the same work either way. Leverage only trades force for distance. This example assumes a job that needs <span id="labjob">25 kg</span>, 15 mm of travel and no friction.</p>
     </div>
   </div>
 </section>
@@ -37,6 +37,7 @@
 <footer><p>An early design check. It does not show that a device is safe, comfortable or approved.</p><p><a href="sources.html">Sources and limits</a> <a href="https://github.com/MrChandelier49/who-can-squeeze-it">Code on GitHub</a></p></footer>
 <script src="model.js"></script>
 <script src="design.js"></script>
+<script src="shared.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="holo.js"></script>
 <script src="science.js"></script>

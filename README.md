@@ -25,7 +25,7 @@ The **Design a handle** page compares handle prototypes, drawn as 3D holograms: 
 
 The holograms are drawn to size from the prototype's settings, with 10 mm floor squares:
 
-- Drag to spin. Scroll, pinch or use the buttons to zoom. Hold Shift and drag to slide.
+- Drag to spin. Click and then scroll, pinch, or use the buttons to zoom. Hold Shift and drag to slide.
 - With the hologram selected, the arrow keys turn it, `+` and `-` zoom, and `0` resets the view.
 - **Squeeze** plays one full use. The slider holds the handle at any point.
 - Jaw shapes, the gear and the motor are only there to show the idea. If the browser can't draw 3D, a flat drawing takes their place.
@@ -73,7 +73,7 @@ These losses come from different small studies, and multiplying them together ha
 ## Where the numbers come from
 
 - Grip strength: [NHANES 2011-2014](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm), a US public health survey. The page uses each adult's strongest single squeeze from either hand, weighted to match the US population.
-- Stapler force and suggested limit: [a study of 220 surgeons](https://www.sciencedirect.com/science/article/pii/S277250142500017X).
+- Stapler force (up to 42 kg) and hand tool guideline (11 kg, meant to suit 95% of women): both quoted in [a study of 220 surgeons](https://www.sciencedirect.com/science/article/pii/S277250142500017X). The guideline is stricter than our estimate, which counts one all-out squeeze.
 
 People who could not hold the grip meter were not tested, so the real share left out is higher.
 

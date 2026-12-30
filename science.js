@@ -8,11 +8,12 @@
     const r = Design.evaluate(p, user, { kg: 25, travel: 15 });
     stage?.set(p, r, 'Lever hologram');
     $('lableverageout').textContent = `${p.leverage} times`;
-    $('labforce').textContent = `${r.force.toFixed(1)} kg`;
+    $('labforce').textContent = App.show(r.force);
     $('labtravel').textContent = `${Math.round(r.travel)} mm`;
     $('labforcebar').style.width = `${r.force / 25 * 100}%`;
     $('labtravelbar').style.width = `${r.travel / 45 * 100}%`;
   };
+  $('labjob').textContent = App.show(25);
   $('lableverage').oninput = draw;
   draw();
 }

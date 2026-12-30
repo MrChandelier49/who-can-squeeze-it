@@ -37,7 +37,7 @@
     const women = Model.pick(GRIP, 'women', s.from, s.to), men = Model.pick(GRIP, 'men', s.from, s.to);
     const w = Model.shareBelow(women, need), m = Model.shareBelow(men, need);
     const out = { 1: "couldn't use it", 0.5: 'would need more than half their strength', 0.3: 'would need more than 30% of their strength' }[s.effort];
-    $('answer').textContent = `${percent(w)} of women and ${percent(m)} of men ${out}.`;
+    $('answer').textContent = `${percent(w).replace('u', 'U').replace(/^o/, 'O')} of women and ${percent(m)} of men ${out}.`;
     $('wtext').textContent = `${percent(w)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;
     $('mtext').textContent = `${percent(m)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;
     const top = Math.max(...[women, men].flatMap(g => Model.bars(g, 2, 80)).map(b => b.share));
@@ -45,34 +45,56 @@
     chart($('mchart'), men, need, `Men's grip strength. ${percent(m)} are below ${show(need)}.`, top);
     const limit = Model.forceFor(women, 0.05) * s.lever * s.effort;
     $('target').textContent = `To keep that to about 1 in 20 of these women, keep the device's force at or below ${show(limit)} with these settings.`;
+    const count = g => g.reduce((n, x) => n + x.people, 0), nw = count(women), nm = count(men);
+    const ages = s.to === 80 ? `${s.from} and over` : `${s.from} to ${s.to + 9}`;
+    $('sample').textContent = `Based on ${nw.toLocaleString('en-US')} women and ${nm.toLocaleString('en-US')} men aged ${ages}, measured in a US survey from 2011 to 2014. It covers adults only, so nobody under 20 is included.`
+      + (Math.min(nw, nm) < 500 ? ' A group this small could be off by 5 points or more.' : '');
     $('leverout').textContent = s.lever === 1 ? 'no change' : `${s.lever} times the leverage`;
     $('levernote').textContent = s.lever === 1 ? 'More leverage means less squeeze.'
       : `The squeeze drops to ${show(s.kg / s.lever)}, but the hand moves ${s.lever} times as far.`;
   }
 
+  // The number as typed, until another control changes the force.
+  let typed = null;
+  const MAX = 200;
+
+  function note() {
+    const s = state(), wrong = typed !== null && !(Model.toKg(typed, s.unit) > 0 && Model.toKg(typed, s.unit) <= MAX), liters = +s.kg.toFixed(s.kg < 10 ? 1 : 0);
+    $('force').setAttribute('aria-invalid', wrong);
+    $('forcenote').textContent = wrong ? `Enter a force above 0, up to ${show(MAX)}. The chart still shows ${show(s.kg)}.`
+      : `About the weight of ${liters} liter${liters === 1 ? '' : 's'} of water, or ${s.unit === 'N' ? `${+s.kg.toFixed(1)} kg` : `${Math.round(s.kg * Model.G)} newtons`}.`;
+  }
+
   function fill() {
     const s = state();
-    if (document.activeElement !== $('force')) $('force').value = +Model.fromKg(s.kg, s.unit).toFixed(1);
+    if (typed === null) $('force').value = +Model.fromKg(s.kg, s.unit).toFixed(1);
     $('slide').value = s.kg;
     $('slide').setAttribute('aria-valuetext', show(s.kg));
     for (const id of ['unit', 'from', 'to', 'lever', 'effort']) $(id).value = s[id];
+    note();
     draw();
   }
 
   $('force').oninput = e => {
-    const v = parseFloat(e.target.value);
-    if (v > 0) set({ kg: Model.toKg(v, state().unit) });
+    typed = parseFloat(e.target.value);
+    use(state().unit);
   };
-  $('force').onblur = fill;
-  $('slide').oninput = e => set({ kg: +e.target.value });
-  $('unit').onchange = e => set({ unit: e.target.value });
+  // Someone who types 100 and then picks newtons means 100 newtons, so a typed number stays as it is.
+  function use(unit) {
+    const kg = Model.toKg(typed, unit);
+    set(typed !== null && kg > 0 && kg <= MAX ? { unit, kg } : { unit });
+  }
+  const other = change => { typed = null; set(change); };
+  $('slide').oninput = e => other({ kg: +e.target.value });
+  $('unit').onchange = e => use(e.target.value);
   $('from').onchange = e => set({ from: +e.target.value, to: Math.max(state().to, +e.target.value) });
   $('to').onchange = e => set({ to: +e.target.value, from: Math.min(state().from, +e.target.value) });
   $('lever').oninput = e => set({ lever: +e.target.value });
   $('effort').onchange = e => set({ effort: +e.target.value });
   $('form').onsubmit = e => e.preventDefault();
-  $('reset').onclick = App.reset;
-  for (const b of document.querySelectorAll('[data-kg]')) b.onclick = () => set({ kg: +b.dataset.kg });
+  $('reset').onclick = $('back').lastElementChild.onclick = () => { typed = null; $('back').hidden = true; App.reset(); };
+  $('back').hidden = !App.old;
+  for (const b of document.querySelectorAll('[data-kg]')) b.onclick = () => other({ kg: +b.dataset.kg });
 
   App.onChange(fill);
   const sized = new ResizeObserver(draw);

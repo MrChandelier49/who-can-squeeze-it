@@ -118,6 +118,8 @@ output{font-weight:500;color:var(--green)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row>input,.row>select{flex:1 1 90px}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+[aria-invalid=true]{outline:3px solid var(--hot)}[aria-invalid=true]~*{outline:0}
+.back{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:24px}
 small,figcaption{font-size:16px;color:var(--dim)}
 
 /* Check a force */
@@ -128,7 +130,7 @@ figure{margin:0}
 svg{display:block;width:100%}
 figure svg{height:190px;margin:6px 0 18px;background:linear-gradient(var(--grid) 1px,#0000 1px) 0 0/12px 12px,linear-gradient(90deg,var(--grid) 1px,#0000 1px) 0 0/12px 12px,var(--sheet)}
 svg text{fill:var(--ink);font-size:14px}
-#target{margin:16px 0 0;font-weight:600}
+#target{margin:16px 0 0;font-weight:600}#sample{margin-bottom:0}
 .next{font-size:20px;margin-block:36px 0}
 .field.band+.band>.next:only-child{margin:0}
 
@@ -177,11 +179,13 @@ article p{margin:0}
 .add{margin-bottom:44px}.add select{flex:0 1 180px}
 .designer h1{margin-bottom:24px}
 .bench{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;gap:clamp(20px,2.4vw,36px);align-items:start}
-.middle{order:1}#dform{order:2}#people{order:0}
 .side{border-top:var(--rule);padding-top:14px;gap:16px}
 .side h2,.middle h2{font-size:26px;margin:0 0 4px}
 .middle h2{margin:36px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
-.middle>.answer{border-top:var(--rule);padding-top:14px}
+/* The result stays in view while any setting changes */
+#danswer{position:sticky;top:0;z-index:3;margin-bottom:24px;padding:12px 0;background:var(--paper);border-block:var(--rule);font-size:clamp(24px,2.4vw,34px)}
+.designer *{scroll-margin-block:72px 16px}
+#fitted:empty{display:none}
 .trial{background:var(--sheet);border:var(--rule);padding:clamp(16px,2vw,28px)}
 .trial h2{border:0;margin:0 0 18px;padding:0}
 .trial form{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px 24px;align-items:end;margin-bottom:30px}
@@ -205,7 +209,7 @@ article p{margin:0}
 #big text{font-size:11px}
 
 @media(max-width:1280px){#steps{grid-template-columns:repeat(2,minmax(0,1fr))}#steps li:nth-child(3){border-left:0}#steps li:nth-child(n+3){border-top:1px solid var(--ink)}}
-@media(max-width:1120px){.bench{grid-template-columns:repeat(2,minmax(0,1fr))}.middle{order:0;grid-column:1/-1}#dform{order:1}#people{order:2}nav a{padding:0 13px}}
+@media(max-width:1120px){.bench{grid-template-columns:repeat(2,minmax(0,1fr))}.middle{order:-1;grid-column:1/-1}#people{order:1}nav a{padding:0 13px}}
 @media(max-width:960px){header{display:block}.logo{min-height:50px}nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}nav a,nav a:last-child{min-height:46px;justify-content:center;text-align:center;padding:0 6px;font-size:16px;line-height:1.1}nav a:nth-child(3n+1){border-left:0}nav a:nth-child(n+4){border-top:1px solid var(--line)}
 .hero,.split,.split.band,.lab,.tool{grid-template-columns:minmax(0,1fr)}.intro{padding:44px max(4vw,16px) 36px}.show{border-left:0;border-top:var(--rule)}.show .view{height:min(52vh,420px)}.tool .result{order:-1}.losses li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bench,.pair,.ways a,.cols article,footer{grid-template-columns:minmax(0,1fr)}footer p+p{border:0;padding:0 16px 18px}.cols .huge{grid-row:auto;margin-bottom:12px}.strip{grid-auto-columns:200px}.view{height:min(48vh,380px)}.lab .view{height:320px}.chips button{flex:1 0 30%;border-bottom:1px solid #2c5a5c}.bar button{flex:1 1 auto;padding:0 8px}.squeeze button{flex:none;padding:0 16px}}
