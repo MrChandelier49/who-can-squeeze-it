@@ -3,6 +3,8 @@
   const $ = id => document.getElementById(id);
   const share = sex => `${Math.round(Model.shareBelow(Model.pick(GRIP, sex, 20, 80), 42) * 100)}%`;
   $('homefig').textContent = share('women');
+  // The same figure as 100 people.
+  $('crowd').innerHTML = Array.from({ length: 100 }, (_, i) => `<u${i < parseInt($('homefig').textContent) ? ' class="no"' : ''}></u>`).join('');
   $('homemen').textContent = share('men');
   for (const e of document.querySelectorAll('.count')) e.textContent = GRIP.tested.toLocaleString('en-US');
 

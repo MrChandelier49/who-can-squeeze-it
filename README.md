@@ -87,7 +87,7 @@ People who could not hold the grip meter were not tested, so the real share left
 | `design.html` and `designer.js` | The prototype designer's controls |
 | `science.html` and `science.js` | Muscle, tendons and levers |
 | `sources.html` | Sources and limits |
-| `style.css` | The look of every page |
+| `style.css`, `favicon.svg` | The look of every page, based on an engineer's computation pad |
 | `shared.js` | The force and unit the pages share, kept in the browser |
 | `holo.js` | The hologram viewer, including the hand |
 | `hand.js` | The rules for testing a handle with one hand |
