@@ -8,9 +8,10 @@
 
   const kinds = Object.keys(Design.KINDS), stage = Holo.stage($('hero'), { loop: true, labels: false });
   const user = { person: true, grip: 30, hand: 182, reach: 120, glove: 1, wrist: 1, pace: 0, seconds: 2 };
+  const hand = Hand.typical(GRIP, 'women', 30, 'healthy');
   const pick = kind => {
     const p = Design.fresh(kind);
-    stage?.set(p, Design.evaluate(p, user, { kg: 25, travel: 15 }), `Hologram of the ${Design.KINDS[kind].label.toLowerCase()} prototype`);
+    stage?.set(p, Design.evaluate(p, user, { kg: 25, travel: 15 }), `Hologram of the ${Design.KINDS[kind].label.toLowerCase()} prototype in a hand`, hand);
     for (const b of $('herokinds').children) b.setAttribute('aria-pressed', b.dataset.kind === kind);
   };
   $('herokinds').innerHTML = kinds.map(k => `<button type="button" data-kind="${k}">${Design.KINDS[k].label}</button>`).join('');

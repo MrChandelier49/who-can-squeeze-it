@@ -19,7 +19,7 @@ On the **Check a force** page:
 
 The **Design a handle** page compares handle prototypes, drawn as 3D holograms: a plain lever, a long lever, a ratchet, a two-handed handle and a powered one. You can change each one, copy it or add more.
 
-1. Describe the people: sex, age, hand condition, muscle strength, hand length, how wide the hand opens, gloves and wrist angle. Or switch to one person and set their grip.
+1. Describe the people: sex, age, hand condition, muscle strength, hand length, how wide the hand opens, gloves and wrist angle.
 2. Describe the job: force, hand travel and how often it is used.
 3. Pick a prototype and change its leverage, width, squeezes and more. **Fit it to these people** searches for the settings that leave out the fewest people.
 
@@ -29,6 +29,23 @@ The holograms are drawn to size from the prototype's settings, with 10 mm floor 
 - With the hologram selected, the arrow keys turn it, `+` and `-` zoom, and `0` resets the view.
 - **Squeeze** plays one full use. The slider holds the handle at any point.
 - Jaw shapes, the gear and the motor are only there to show the idea. If the browser can't draw 3D, a flat drawing takes their place.
+
+### Test it with a hand
+
+Set up one hand: whose it is, its strength, length and opening, how far the fingers bend, its stamina, gloves and whether the other hand is free. **Test this handle** then takes four steps and stops at the first one that fails.
+
+| Step | Passes when |
+| --- | --- |
+| Reach | The hand opens at least as wide as the open handle |
+| Squeeze | The hand's grip at that width is at least the force needed |
+| Finish | It stays strong enough, and the fingers bend far enough, until the handle is closed |
+| Repeat | Each squeeze stays below the share of strength the pace allows. Above that, the result is "works, but tiring". |
+
+**Fit it to this hand** searches for the sizes that work best for that hand.
+
+### Print it
+
+**Download STL file** makes a full-size model in millimetres for a 3D printer. A lever prints as two identical halves, a pin and a cap. The powered handle prints as two halves and two pegs, with a fixed trigger. Every piece lies flat. It is a model for checking size and feel. It is not strong enough to rely on, and springs, gears and motors are not included.
 
 ### How the estimate works
 
@@ -44,6 +61,11 @@ The holograms are drawn to size from the prototype's settings, with 10 mm floor 
 | Weaker hand after a stroke | 18% of usual grip | [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299934/) |
 | Gloves | 89% (light) or 50% (heavy), the two ends of the measured range | [Five work gloves](https://pmc.ncbi.nlm.nih.gov/articles/PMC5750924/) |
 | Bent wrist | 71% | [Middle of the measured range](https://mayoclinic.elsevierpure.com/en/publications/the-relationship-between-wrist-position-grasp-size-and-grip-stren) |
+| Usual grip of a test hand | The middle value for that sex and age group | NHANES |
+| Finger bend | A 173 mm hand needs 52% of a full bend to hold a 44.5 mm handle, and we assume a full fist at 10 mm, with a straight line between. Scaled by hand length. | [34 young women holding spoon handles](https://pmc.ncbi.nlm.nih.gov/articles/PMC4756747), full bend from [this review](https://pmc.ncbi.nlm.nih.gov/articles/PMC4372184) |
+| Stamina | Multiplies the share of strength the pace allows | Our assumption |
+| Bend, opening and stamina that come with a condition | Starting guesses, meant to be changed to match a real person | Our assumption |
+| Finger proportions in the drawing | Bone lengths as a share of hand length | [This table](https://pmc.ncbi.nlm.nih.gov/articles/PMC3609902/table/T1) |
 | Handle checks | 51 mm closed, 89 mm open, 100 mm long, 1.4 kg | [NIOSH](https://www.cdc.gov/niosh/docs/2004-164/pdfs/2004-164.pdf) and [CCOHS](https://www.ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html) |
 
 These losses come from different small studies, and multiplying them together has not been tested. Use the results to compare ideas, then test with real people.
@@ -67,7 +89,9 @@ People who could not hold the grip meter were not tested, so the real share left
 | `sources.html` | Sources and limits |
 | `style.css` | The look of every page |
 | `shared.js` | The force and unit the pages share, kept in the browser |
-| `holo.js` | The hologram viewer |
+| `holo.js` | The hologram viewer, including the hand |
+| `hand.js` | The rules for testing a handle with one hand |
+| `print.js` | Turns a prototype into STL files |
 | `model.js` | The calculations for the first chart |
 | `design.js` | The calculations for the prototypes |
 | `data.js` | Grip strength figures, made by `tools/make_data.py` |
