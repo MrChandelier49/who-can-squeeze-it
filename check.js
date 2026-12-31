@@ -4,8 +4,8 @@
   const AGES = [20, 30, 40, 50, 60, 70, 80];
   const { state, show, percent, set } = App;
 
-  $('from').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a}</option>`).join('');
-  $('to').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a + 9}</option>`).join('');
+  $('from').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80+' : a}</option>`).join('');
+  $('to').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80+' : a + 9}</option>`).join('');
 
   function chart(svg, groups, need, label, top) {
     const W = svg.clientWidth || 600, H = 150, base = H - 24, max = 80, step = 2;

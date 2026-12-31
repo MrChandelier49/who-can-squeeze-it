@@ -81,7 +81,7 @@
       return `<button type="button" class="card" data-i="${i}" aria-pressed="${i === d.pick}">`
         + (stage ? '<canvas width="400" height="240"></canvas>' : `<svg viewBox="0 0 320 ${Math.max(190, box(p, r))}" aria-hidden="true">${drawing(p, r)}</svg>`)
         + `<strong>${esc(p.name)}</strong>`
-        + `<span class="big">${r.blocked.length ? 'Not usable' : percent(r.out)}</span><span>${esc(r.blocked[0] || 'left out')}${score(r) === low && low < 1 ? ', the lowest here' : ''}</span><em>${k.cost}</em></button>`;
+        + `<span class="big">${r.blocked.length ? 'Not usable' : percent(r.out)}</span><span>${esc(r.blocked[0] || 'left out')}${score(r) === low && low < 1 ? ', the lowest here' : ''}</span><em>${k.gain} ${k.cost}</em></button>`;
     }).join('');
     if (stage) for (const [i, c] of [...$('cards').querySelectorAll('canvas')].entries()) Holo.thumb(c, d.list[i], rated[i]);
   }
@@ -221,6 +221,7 @@
   };
   click('dreset', () => { d = start(); $('dback').hidden = true; App.set({ kg: 25 }); });
   $('dback').lastElementChild.onclick = () => $('dreset').click();
+  for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   $('dform').onsubmit = e => e.preventDefault();
   $('summary').onclick = async () => {
     const p = now(), r = rate(p), pick = id => $(id).selectedOptions[0].text;
