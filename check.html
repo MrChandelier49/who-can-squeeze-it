@@ -6,16 +6,15 @@
 <title>Check a force</title>
 <meta name="description" content="Enter a squeeze force and see what share of US adults could not manage it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:wght@400..700&family=Libre+Franklin:wght@400..700&display=swap">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><a class="logo" href="index.html">Who can squeeze it?</a><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html" aria-current="page">Check a force</a><a href="limits.html">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a><a href="about.html">About</a></nav></header>
+<header><a class="logo" href="index.html">Who can squeeze it?</a><button type="button" class="menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Menu</button><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html" aria-current="page">Check a force</a><a href="limits.html">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a><a href="about.html">About</a></nav></header>
 <main>
 <section class="band">
-  <h1>Check a force</h1>
-  <p class="lead">Enter the squeeze force your device needs. The chart shows who would be left out.</p>
+  <div class="head"><h1>Check a force</h1><p class="lead">Enter how hard someone must squeeze your device to see who would be left out. It starts with a 25 kg example.</p></div>
   <p class="back" id="back" hidden>These are the settings from an earlier visit. <button type="button">Start fresh</button></p>
   <div class="tool">
     <form id="form">
@@ -28,7 +27,8 @@
         <small id="forcenote" role="status"></small>
         <input id="slide" type="range" min="1" max="80" step="0.5" aria-label="Squeeze force">
         <div class="row presets">
-          <button type="button" data-kg="42">Stiff surgical stapler</button>
+          <button type="button" data-kg="42">Stapler held near its hinge</button>
+          <button type="button" data-kg="22">Same stapler held at the end</button>
           <button type="button" data-kg="11">Hand tool guideline</button>
         </div>
       </div>
@@ -61,7 +61,7 @@
         <svg id="wchart" role="img"></svg>
         <div class="who"><strong>Men</strong> <span id="mtext"></span></div>
         <svg id="mchart" role="img"></svg>
-        <figcaption>Each bar is the share of people whose strongest squeeze falls in that range. Orange bars are people below the grip needed.</figcaption>
+        <figcaption>Each bar is the share of people whose strongest squeeze falls in that range. Red bars are people below the grip needed.</figcaption>
       </figure>
       <p id="target"></p>
       <p id="sample" class="hint"></p>

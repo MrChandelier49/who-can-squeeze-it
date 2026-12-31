@@ -6,16 +6,15 @@
 <title>Hand limits</title>
 <meta name="description" content="What makes a handle hard to use, and how much grip each cause takes away.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:wght@400..700&family=Libre+Franklin:wght@400..700&display=swap">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><a class="logo" href="index.html">Who can squeeze it?</a><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html">Check a force</a><a href="limits.html" aria-current="page">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a><a href="about.html">About</a></nav></header>
+<header><a class="logo" href="index.html">Who can squeeze it?</a><button type="button" class="menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Menu</button><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html">Check a force</a><a href="limits.html" aria-current="page">Hand limits</a><a href="design.html">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a><a href="about.html">About</a></nav></header>
 <main>
 <section class="band">
-  <h1>What makes a handle hard to use</h1>
-  <p class="lead">Each bar shows how much of a hand's best grip is left to use. A paler end marks a range.</p>
+  <div class="head"><h1>What makes a handle hard to use</h1><p class="lead">Each bar shows how much of a hand's best grip is left to use. A paler end marks a range.</p></div>
   <ul class="losses">
     <li><h3>After a stroke</h3><div class="left"><b>18%</b><i><u style="width:18%"></u><s style="width:18%"></s></i></div><p>The affected hand had 82% less grip than the other hand in one group of stroke survivors. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3299934/">Study</a></p></li>
     <li><h3>Repeated squeezing</h3><div class="left"><b>28%</b><i><u style="width:28%"></u><s style="width:28%"></s></i></div><p>If the hand works a quarter of the time, each effort should stay below about 28% of full strength. <a href="https://ergoweb.com/an-equation-to-predict-maximum-acceptable-efforts-for-repetitive-tasks/">Potvin equation</a></p></li>
@@ -25,10 +24,10 @@
     <li><h3>A bent wrist</h3><div class="left"><b>67 to 75%</b><i><u style="width:75%"></u><s style="width:67%"></s></i></div><p>A poorly angled wrist cost about a quarter to a third of grip. <a href="https://mayoclinic.elsevierpure.com/en/publications/the-relationship-between-wrist-position-grasp-size-and-grip-stren">Study</a></p></li>
   </ul>
 </section>
-<section class="band field">
+<section class="band field facts">
   <div class="pair">
     <div><p class="huge">1 in 2</p><h2>older adults have arthritis</h2><p>About half of US adults aged 65 and over have arthritis (<a href="https://www.cdc.gov/mmwr/volumes/70/wr/mm7040a2.htm">CDC</a>).</p></div>
-    <div><p class="huge">53%</p><h2>of surgeons with small hands report trouble</h2><p>That is for laparoscopic tools. Among surgeons with larger hands it was 32% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10462557/">review</a>).</p></div>
+    <div><p class="huge">53%</p><h2>of surgeons with small hands report trouble</h2><p>That is for laparoscopic tools, the long ones used in keyhole surgery. Among surgeons with larger hands it was 32% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10462557/">review</a>).</p></div>
   </div>
 </section>
 <section class="band"><p class="next">These limits are built into the designer. <a href="design.html">Try them on a handle</a></p></section>

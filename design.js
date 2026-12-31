@@ -77,6 +77,57 @@
       ];
     },
 
+    // Who is left out: the share of each age and sex group, and how much of everyone left out each one is.
+    whoIsOut(p, user, job, groups) {
+      const rows = groups.map(g => ({ sex: g.sex, from: g.from, share: this.evaluate(p, user, job, [g]).out, weight: g.weight }));
+      const total = rows.reduce((n, r) => n + r.share * r.weight, 0);
+      for (const r of rows) r.part = total ? r.share * r.weight / total : 0;
+      return rows;
+    },
+
+    // The share left out if the force, or our estimate of the grip needed, is this far off either way.
+    range(r, groups, off = 0.1) {
+      return r.blocked.length ? [1, 1] : [M.shareBelow(groups, r.needed * (1 - off)), M.shareBelow(groups, r.needed * (1 + off))];
+    },
+
+    // Every single change worth making, the one that brings back the most people first.
+    // gain is a share of the whole group. set holds what to change: p the handle, user the people, kg the force, add a new prototype.
+    changes(p, user, job, groups, show = kg => `${+kg.toFixed(1)} kg`) {
+      const now = this.evaluate(p, user, job, groups), wide = Math.max(89, now.open), found = [];
+      const range = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => +(from + i * step).toFixed(1));
+      const add = (text, cost, set, r) => { if (now.out - r.out >= 0.01) found.push({ text, cost, set, out: r.out, gain: now.out - r.out }); };
+      const size = (field, values, text, cost) => {
+        // The smallest change that gets within half a point of the best this setting can do.
+        const tried = values.filter(v => v !== p[field]).map(v => ({ v, r: this.evaluate({ ...p, [field]: v }, user, job, groups) }))
+          .filter(t => !t.r.blocked.length && t.r.open <= wide);
+        if (!tried.length) return;
+        const low = Math.min(...tried.map(t => t.r.out));
+        const t = tried.filter(t => t.r.out <= low + 0.005).sort((a, b) => Math.abs(a.v - p[field]) - Math.abs(b.v - p[field]))[0];
+        add(text(t.v), cost(t.r), { p: { [field]: t.v } }, t.r);
+      };
+      const opens = r => `The handle then opens to ${Math.round(r.open)} mm.`;
+      if (p.kind === 'power') size('trigger', range(0.5, p.trigger, 0.5), v => `Lighten the trigger to ${show(v)}`, () => 'A lighter trigger is easier to pull by accident.');
+      else size('leverage', range(1, this.maxLeverage(p.kind), 0.1), v => `Change the leverage to ${v} times`, opens);
+      if (p.kind === 'ratchet') size('squeezes', [2, 3, 4, 5, 6], v => `Split it into ${v} squeezes`, () => 'Each use takes longer.');
+      size('closed', range(51, 66, 1), v => `Make the closed width ${v} mm`, opens);
+
+      const people = (text, cost, change) => add(text, cost, { user: change }, this.evaluate(p, { ...user, ...change }, job, groups));
+      if (user.glove < 0.89) people('Switch to light work gloves', 'Only if the job is safe in them.', { glove: 0.89 });
+      else if (user.glove < 1) people('Work without gloves', 'Only if the job is safe that way.', { glove: 1 });
+      if (user.wrist < 1) people('Let the wrist stay straight', 'The handle has to sit at a different angle.', { wrist: 1 });
+      const PACE = [[240, '4 times a minute'], [60, 'once a minute'], [10, '10 times an hour'], [1, 'once an hour']], at = PACE.findIndex(x => x[0] === user.pace);
+      if (at >= 0 && PACE[at + 1]) people(`Use it ${PACE[at + 1][1]}, not ${PACE[at][1]}`, 'The job takes longer.', { pace: PACE[at + 1][0] });
+      if (p.kind !== 'power') {
+        const kg = Math.max(Math.round(job.kg * 1.5) / 2, 0.5);
+        add(`Cut the force the job needs to ${show(kg)}`, 'The jaws or the tissue may not allow it.', { kg }, this.evaluate(p, user, { ...job, kg }, groups));
+      }
+      for (const kind of Object.keys(this.KINDS)) if (kind !== p.kind && kind !== 'plain') {
+        const t = this.fit(this.fresh(kind), user, job, groups), r = this.evaluate(t, user, job, groups);
+        if (!r.blocked.length) add(`Switch to a ${this.KINDS[kind].label.toLowerCase()} handle`, this.KINDS[kind].cost, { add: t }, r);
+      }
+      return found.sort((a, b) => b.gain - a.gain);
+    },
+
     // Try every size this handle could be and keep the one that leaves out the fewest people.
     fit(p, user, job, groups) {
       let best = null, bestScore = Infinity;

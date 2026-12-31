@@ -49,3 +49,37 @@ test('fit never makes a handle worse', () => {
     assert.ok(run(Design.fit(p, full, job, women), u).out <= run(p, u).out + 0.006, kind + JSON.stringify(u));
   }
 });
+
+test('the share of each group adds back up to the whole', () => {
+  const p = Design.fresh('plain'), groups = GRIP.groups, r = Design.evaluate(p, user, job, groups);
+  const rows = Design.whoIsOut(p, user, job, groups), all = groups.reduce((n, g) => n + g.weight, 0);
+  assert.equal(rows.length, 14);
+  assert.ok(Math.abs(rows.reduce((n, x) => n + x.share * x.weight, 0) / all - r.out) < 1e-9);
+  assert.ok(Math.abs(rows.reduce((n, x) => n + x.part, 0) - 1) < 1e-9);
+});
+
+test('changes are ranked, and each one really gives the share it promises', () => {
+  const who = { ...user, glove: 0.5, wrist: 0.71, pace: 60 };
+  for (const kind of Object.keys(Design.KINDS)) {
+    const p = Design.fresh(kind), now = Design.evaluate(p, who, job, women), list = Design.changes(p, who, job, women);
+    list.forEach((c, i) => {
+      const r = Design.evaluate({ ...(c.set.add || p), ...c.set.p }, { ...who, ...c.set.user }, { ...job, kg: c.set.kg || job.kg }, women);
+      near(r.out, c.out); near(now.out - r.out, c.gain);
+      assert.ok(c.gain >= 0.01 && !r.blocked.length && (!i || c.gain <= list[i - 1].gain));
+    });
+  }
+});
+test('no change is offered when nobody is left out', () => {
+  assert.equal(Design.changes(Design.fresh('power'), user, { kg: 1, travel: 10 }, women).length, 0);
+});
+test('a cut in force of a quarter is worth what the survey says', () => {
+  // Plain lever at its best width would need 25 kg, then 19 kg (18.75 rounded to the slider's half steps).
+  const c = Design.changes(Design.fresh('plain'), user, job, women).find(x => x.set.kg);
+  assert.equal(c.set.kg, 19);
+});
+test('the 10% range sits around the estimate', () => {
+  const r = run(Design.fresh('plain')), [low, high] = Design.range(r, women);
+  near(low, Model.shareBelow(women, r.needed * 0.9)); near(high, Model.shareBelow(women, r.needed * 1.1));
+  assert.ok(low < r.out && r.out < high);
+  assert.deepEqual(Design.range(run(Design.fresh('plain'), { reach: 50 }), women), [1, 1]);
+});

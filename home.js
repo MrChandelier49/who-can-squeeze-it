@@ -1,11 +1,12 @@
 // Home page: the turning hologram and the two figures worked out from the survey.
 {
   const $ = id => document.getElementById(id);
-  const share = sex => `${Math.round(Model.shareBelow(Model.pick(GRIP, sex, 20, 80), 42) * 100)}%`;
+  const share = (sex, kg = 42) => `${Math.round(Model.shareBelow(Model.pick(GRIP, sex, 20, 80), kg) * 100)}%`;
   $('homefig').textContent = share('women');
   // The same figure as 100 people.
   $('crowd').innerHTML = Array.from({ length: 100 }, (_, i) => `<u${i < parseInt($('homefig').textContent) ? ' class="no"' : ''}></u>`).join('');
   $('homemen').textContent = share('men');
+  $('homeend').textContent = share('women', 21.8);
   for (const e of document.querySelectorAll('.count')) e.textContent = GRIP.tested.toLocaleString('en-US');
 
   const kinds = Object.keys(Design.KINDS), stage = Holo.stage($('hero'), { loop: true, labels: false });

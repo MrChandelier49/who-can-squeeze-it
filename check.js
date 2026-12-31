@@ -4,8 +4,8 @@
   const AGES = [20, 30, 40, 50, 60, 70, 80];
   const { state, show, percent, set } = App;
 
-  $('from').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a}</option>`).join('');
-  $('to').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80 and over' : a + 9}</option>`).join('');
+  $('from').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80+' : a}</option>`).join('');
+  $('to').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80+' : a + 9}</option>`).join('');
 
   function chart(svg, groups, need, label, top) {
     const W = svg.clientWidth || 600, H = 150, base = H - 24, max = 80, step = 2;
@@ -17,7 +17,7 @@
       const h = b.share / top * (base - 24), y = base - h;
       const draw = (a, z, fill) => z > a && (out += `<rect x="${x(a) + .5}" y="${y}" width="${Math.max(x(z) - x(a) - 1, .5)}" height="${h}" fill="${fill}"/>`);
       const mid = Math.min(Math.max(cut, b.kg), b.kg + step);
-      draw(b.kg, mid, 'var(--out)');
+      draw(b.kg, mid, 'var(--accent)');
       draw(mid, b.kg + step, 'var(--soft)');
     }
     out += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
@@ -36,15 +36,17 @@
     const need = Model.gripNeeded(s.kg, s.lever, s.effort);
     const women = Model.pick(GRIP, 'women', s.from, s.to), men = Model.pick(GRIP, 'men', s.from, s.to);
     const w = Model.shareBelow(women, need), m = Model.shareBelow(men, need);
-    const out = { 1: "couldn't use it", 0.5: 'would need more than half their strength', 0.3: 'would need more than 30% of their strength' }[s.effort];
+    const out = { 1: "couldn’t use it", 0.5: 'would need more than half their strength', 0.3: 'would need more than 30% of their strength' }[s.effort];
     $('answer').textContent = `${percent(w).replace('u', 'U').replace(/^o/, 'O')} of women and ${percent(m)} of men ${out}.`;
     $('wtext').textContent = `${percent(w)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;
     $('mtext').textContent = `${percent(m)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;
     const top = Math.max(...[women, men].flatMap(g => Model.bars(g, 2, 80)).map(b => b.share));
     chart($('wchart'), women, need, `Women's grip strength. ${percent(w)} are below ${show(need)}.`, top);
     chart($('mchart'), men, need, `Men's grip strength. ${percent(m)} are below ${show(need)}.`, top);
+    const near = x => Model.shareBelow(women, need * x);
     const limit = Model.forceFor(women, 0.05) * s.lever * s.effort;
-    $('target').textContent = `To keep that to about 1 in 20 of these women, keep the device's force at or below ${show(limit)} with these settings.`;
+    $('target').textContent = `To keep that to about 1 in 20 of these women, keep the device's force at or below ${show(limit)} with these settings.`
+      + (percent(near(.9)) === percent(near(1.1)) ? '' : ` If the force you entered is 10% off either way, the share of women runs from ${percent(near(.9))} to ${percent(near(1.1))}.`);
     const count = g => g.reduce((n, x) => n + x.people, 0), nw = count(women), nm = count(men);
     const ages = s.to === 80 ? `${s.from} and over` : `${s.from} to ${s.to + 9}`;
     $('sample').textContent = `Based on ${nw.toLocaleString('en-US')} women and ${nm.toLocaleString('en-US')} men aged ${ages}, measured in a US survey from 2011 to 2014. It covers adults only, so nobody under 20 is included.`
