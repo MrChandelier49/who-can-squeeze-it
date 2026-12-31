@@ -36,3 +36,10 @@ test('survey figures are complete and sensible', () => {
   assert.ok(Model.shareBelow(women, 30) > Model.shareBelow(men, 30));
   assert.ok(Model.shareBelow(Model.pick(GRIP, 'women', 80, 80), 20) > Model.shareBelow(Model.pick(GRIP, 'women', 20, 29), 20));
 });
+
+test('our middle values are close to a study of surgeons', () => {
+  const middle = (sex, from, to) => { const g = Model.pick(GRIP, sex, from, to); let k = 0; while (Model.shareBelow(g, k) < 0.5) k += 0.1; return k; };
+  // 220 surgeons aged 20 to 70, middle value 28.5 and 41.1 kg. Theirs averages three tries and ours takes the best, so ours is higher.
+  assert.ok(Math.abs(middle('women', 20, 60) - 28.5) < 2);
+  assert.ok(Math.abs(middle('men', 20, 60) - 41.1) < 8);
+});

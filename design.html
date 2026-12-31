@@ -14,13 +14,13 @@
 <header><a class="logo" href="index.html">Who can squeeze it?</a><button type="button" class="menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Menu</button><nav aria-label="Pages"><a href="index.html">Home</a><a href="check.html">Check a force</a><a href="limits.html">Hand limits</a><a href="design.html" aria-current="page">Design a handle</a><a href="science.html">The science</a><a href="sources.html">Sources</a><a href="about.html">About</a></nav></header>
 <main>
 <section class="band designer">
-  <div class="head"><h1>Design a handle that fits</h1><p class="lead">Pick a handle, describe who will use it, and see how many people it would leave out.</p></div>
+  <div class="head"><h1>Design a handle that fits</h1><p class="lead">Pick a handle, describe who will use it, and see who it leaves out and which single change brings the most of them back.</p></div>
   <p class="back" id="dback" hidden>These are the settings from an earlier visit. <button type="button">Start fresh</button></p>
   <div class="strip" id="cards" role="group" aria-label="Prototypes"></div>
   <div class="row add"><label for="kind">Add another</label><select id="kind"></select><button type="button" id="add">Add prototype</button></div>
   <div class="result-bar">
     <p class="answer" id="danswer" aria-live="polite"></p>
-    <div class="jump" role="group" aria-label="Jump to"><button type="button" data-go="people">People</button><button type="button" data-go="dform">Handle</button><button type="button" data-go="holo">3D view</button><button type="button" data-go="hform">Test</button><button type="button" data-go="printhead">Print</button></div>
+    <div class="jump" role="group" aria-label="Jump to"><button type="button" data-go="people">People</button><button type="button" data-go="dform">Handle</button><button type="button" data-go="holo">3D view</button><button type="button" data-go="out">Fixes</button><button type="button" data-go="hform">Test</button><button type="button" data-go="printhead">Print</button></div>
   </div>
   <div class="bench">
     <div class="side" id="people">
@@ -43,6 +43,17 @@
       <div id="holo"></div>
       <svg id="big" role="img" hidden></svg>
       <p class="hint" id="hint"><span class="mouse">Drag to spin, click and then scroll to zoom, hold Shift and drag to slide. Arrow keys work too.</span><span class="touch">Swipe sideways to spin and pinch to zoom.</span> Red parts move, the white is the hand, and each floor square is 10 mm.</p>
+      <section id="out" aria-labelledby="outhead">
+        <h2 id="outhead">Who is left out</h2>
+        <p id="most"></p>
+        <table id="who"><caption>Share of each age group left out</caption><thead><tr><th scope="col">Age</th><th scope="col">Women</th><th scope="col">Men</th></tr></thead><tbody></tbody></table>
+        <p id="why"></p>
+        <p class="hint" id="range"></p>
+        <h2>Bring them back</h2>
+        <p id="backlead"></p>
+        <ol id="fixes"></ol>
+        <p id="fixed" role="status"></p>
+      </section>
       <section class="trial" aria-labelledby="trialhead">
         <h2 id="trialhead">Test it with a hand</h2>
         <form id="hform">
@@ -64,8 +75,6 @@
         <ol id="steps"></ol>
         <p class="hint">Force, travel, wrist and pace come from "The people and the job". The finger bend, opening and stamina that come with a condition are starting guesses, so set them to match the real person.</p>
       </section>
-      <h2>For the whole group</h2>
-      <p id="why"></p>
       <h2>Handle checks</h2>
       <ul id="checks"></ul>
       <h2 id="printhead">Print it</h2>

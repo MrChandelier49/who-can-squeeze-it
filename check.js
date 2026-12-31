@@ -43,8 +43,10 @@
     const top = Math.max(...[women, men].flatMap(g => Model.bars(g, 2, 80)).map(b => b.share));
     chart($('wchart'), women, need, `Women's grip strength. ${percent(w)} are below ${show(need)}.`, top);
     chart($('mchart'), men, need, `Men's grip strength. ${percent(m)} are below ${show(need)}.`, top);
+    const near = x => Model.shareBelow(women, need * x);
     const limit = Model.forceFor(women, 0.05) * s.lever * s.effort;
-    $('target').textContent = `To keep that to about 1 in 20 of these women, keep the device's force at or below ${show(limit)} with these settings.`;
+    $('target').textContent = `To keep that to about 1 in 20 of these women, keep the device's force at or below ${show(limit)} with these settings.`
+      + (percent(near(.9)) === percent(near(1.1)) ? '' : ` If the force you entered is 10% off either way, the share of women runs from ${percent(near(.9))} to ${percent(near(1.1))}.`);
     const count = g => g.reduce((n, x) => n + x.people, 0), nw = count(women), nm = count(men);
     const ages = s.to === 80 ? `${s.from} and over` : `${s.from} to ${s.to + 9}`;
     $('sample').textContent = `Based on ${nw.toLocaleString('en-US')} women and ${nm.toLocaleString('en-US')} men aged ${ages}, measured in a US survey from 2011 to 2014. It covers adults only, so nobody under 20 is included.`

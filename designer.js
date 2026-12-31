@@ -120,6 +120,7 @@
     const said = answer(p, r);
     $('danswer').textContent = `${p.name}: ${said[0].toLowerCase()}${said.slice(1)}`;
     $('why').textContent = reason(p, r);
+    people(p, r);
     const told = `Hologram of ${p.name}, ${p.closed} mm wide closed and ${Math.round(r.open)} mm open.`;
     drawTest(p, r, told);
     $('big').setAttribute('viewBox', `0 0 320 ${box(p, r) + 18}`);
@@ -130,6 +131,50 @@
     $('copied').textContent = $('fitted').textContent = '';
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage is off */ }
   }
+
+  // Who is left out, and what would bring them back.
+  let fixes = [];
+  const from100 = x => Math.min(Math.max(Math.round(x * 100), 1), 99);
+  function people(p, r) {
+    const all = groups(), rows = D.whoIsOut(p, user(), job(), all), few = r.out < 0.01;
+    const cell = (sex, a) => {
+      const x = rows.find(g => g.sex === sex && g.from === a);
+      return x ? `<td class="${x.share > 0.6 ? 'most' : ''}" style="--share:${Math.round(x.share * 100)}%">${percent(x.share)}</td>` : '<td>not included</td>';
+    };
+    $('who').tBodies[0].innerHTML = AGES.filter(a => a >= d.from && a <= d.to)
+      .map(a => `<tr><th scope="row">${a === 80 ? '80 and over' : `${a} to ${a + 9}`}</th>${cell('women', a)}${cell('men', a)}</tr>`).join('');
+    const part = test => Math.round(rows.filter(test).reduce((n, x) => n + x.part, 0) * 100);
+    const said = [];
+    if (d.sex === 'both') said.push(`${part(x => x.sex === 'women')}% are women`);
+    if (d.from < 70 && d.to >= 70) said.push(`${part(x => x.from >= 70)}% are 70 or older`);
+    $('most').textContent = r.blocked.length ? 'Everyone, because of a problem that strength can’t solve.'
+      : few ? 'Hardly anyone in this group.' : said.length ? `Of everyone this handle leaves out, ${said.join(' and ')}.` : `${percent(r.out)} of this group.`;
+    const [low, high] = D.range(r, all);
+    $('range').textContent = r.blocked.length || percent(low) === percent(high) ? ''
+      : `If the force, or our estimate of the grip needed, is 10% off either way, the share left out runs from ${percent(low)} to ${percent(high)}.`;
+    // Changes to this handle first, then the best swap. A near tie goes to the simpler type, which is listed first in KINDS.
+    const list = D.changes(p, user(), job(), all, show), swaps = list.filter(f => f.set.add), order = Object.keys(D.KINDS);
+    const swap = swaps.filter(f => f.gain >= swaps[0].gain - 0.01).sort((a, b) => order.indexOf(a.set.add.kind) - order.indexOf(b.set.add.kind))[0];
+    fixes = [...list.filter(f => !f.set.add).slice(0, 4), ...(swap ? [swap] : [])];
+    $('backlead').textContent = fixes.length ? `One change at a time, with the biggest gain first.${swap && fixes.length > 1 ? ' The last one swaps this handle for another type.' : ''}`
+      : few ? 'This handle already works for nearly everyone here.' : 'No single change helps much. Try “Fit it to these people” or a different prototype.';
+    $('fixes').innerHTML = fixes.map((f, i) => `<li><b>+${from100(f.gain)}</b><div><h3>${esc(f.text)}</h3><p>Brings back ${from100(f.gain)} of every 100 people. ${esc(f.cost)}</p></div><button type="button" data-fix="${i}">Try it</button></li>`).join('');
+    $('fixed').textContent = '';
+  }
+  $('out').addEventListener('click', e => {
+    if (e.target.id === 'unfix') { $('undo').click(); $('fixes').querySelector('button')?.focus({ preventScroll: true }); return; }
+    const f = fixes[e.target.dataset?.fix];
+    if (!f) return;
+    keep();
+    const was = rate(now()).out;
+    if (f.set.p) Object.assign(now(), f.set.p);
+    if (f.set.user) Object.assign(d, f.set.user);
+    if (f.set.add) { d.list.push(f.set.add); d.pick = d.list.length - 1; }
+    if (f.set.kg) App.set({ kg: f.set.kg }); else draw();
+    keep();
+    $('fixed').innerHTML = `${esc(f.text)}: done. The share left out went from ${percent(was)} to ${percent(rate(now()).out)}. <button type="button" id="unfix">Undo</button>`;
+    $('unfix').focus({ preventScroll: true });
+  });
 
   // The hand that tries the handle.
   const hjob = () => ({ ...job(), pace: d.pace, wrist: d.wrist });
@@ -229,6 +274,7 @@
     const text = [`${p.name} (${D.KINDS[p.kind].label})`, answer(p, r), reason(p, r), `Designed for: ${who}; hand length ${d.hand} mm, opening to ${d.reach} mm.`,
       `Job: ${show(state().kg)} over ${d.travel} mm of hand travel. Used: ${pick('pace').toLowerCase()}. Gloves: ${pick('glove').toLowerCase()}. Wrist: ${pick('wrist').toLowerCase()}.${d.oneHand ? ' Only one hand is free.' : ''}`,
       `Handle: ${p.kind === 'power' ? `trigger ${show(p.trigger)}` : p.leverage === 1 ? 'no extra leverage' : `leverage ${p.leverage} times`}, closed width ${p.closed} mm, open width ${Math.round(r.open)} mm, length ${p.length} mm.`, ...D.checks(p, r).map(([ok, t]) => `${ok ? 'OK' : 'Check'}: ${t}`),
+      ...(fixes.length ? [`Best single change: ${fixes[0].text.toLowerCase().replace(/\bkg\b/g, 'kg')}, which brings back ${from100(fixes[0].gain)} of every 100 people.`] : []),
       'An early design estimate, not proof that a device is safe.', 'https://mrchandelier49.github.io/who-can-squeeze-it/'].join('\n');
     try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; } catch { $('copied').textContent = "Couldn't copy from this browser."; }
   };

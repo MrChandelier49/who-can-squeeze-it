@@ -23,6 +23,12 @@ The **Design a handle** page compares handle prototypes, drawn as 3D holograms: 
 2. Describe the job: force, hand travel and how often it is used.
 3. Pick a prototype and change its leverage, width, squeezes and more. **Fit it to these people** searches for the settings that leave out the fewest people.
 
+### Who is left out, and what brings them back
+
+For the chosen prototype, the page shows the share of each age and sex group left out. It then tries every single change to the handle, the gloves, wrist, pace, force or type of prototype, and ranks them by how many of every 100 people each one brings back. Handle changes that would open wider than the advised 89 mm are left out, unless the handle is already wider. **Try it** makes the change, and **Undo** takes it back. Hand length and opening are the same for everyone in the group.
+
+The range shown is the share left out if the force, or the grip estimate, is 10% too high or too low. The 10% is our choice, not a measured error.
+
 The holograms are drawn to size from the prototype's settings, with 10 mm floor squares:
 
 - Drag to spin. Click and then scroll, pinch, or use the buttons to zoom. Hold Shift and drag to slide.
@@ -73,9 +79,14 @@ These losses come from different small studies, and multiplying them together ha
 ## Where the numbers come from
 
 - Grip strength: [NHANES 2011-2014](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm), a US public health survey. The page uses each adult's strongest single squeeze from either hand, weighted to match the US population.
-- Stapler force (up to 42 kg) and hand tool guideline (11 kg, meant to suit 95% of women): both quoted in [a study of 220 surgeons](https://www.sciencedirect.com/science/article/pii/S277250142500017X). The guideline is stricter than our estimate, which counts one all-out squeeze.
+- Stapler force: 42.4 kg held near the hinge, 28.6 kg in the middle and 21.8 kg at the end of the handle, measured on [one circular stapler](https://link.springer.com/article/10.1007/s00595-013-0666-6) (checked 2026-12-31).
+- Hand tool guideline (11 kg, meant to suit 95% of women): quoted in [a study of 220 surgeons](https://www.sciencedirect.com/science/article/pii/S277250142500017X). The guideline is stricter than our estimate, which counts one all-out squeeze.
 
 People who could not hold the grip meter were not tested, so the real share left out is higher.
+
+## Similar work
+
+The [Sources page](https://mrchandelier49.github.io/who-can-squeeze-it/sources.html) compares our figures with other studies and credits similar tools, including Cambridge's Exclusion Calculator, HandPak and Georgia Tech's grip designer. Checked 2026-12-31.
 
 ## Files
 

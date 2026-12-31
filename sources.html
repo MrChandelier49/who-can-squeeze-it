@@ -27,10 +27,34 @@
 <section class="band field">
   <div class="split">
     <h2>Where the numbers come from</h2>
-    <div><p>Strongest single squeeze from either hand, for <span class="count">9,994</span> adults in the US <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm">NHANES survey</a>, 2011 to 2014, weighted to match the US population. The stapler force (up to 42 kg) and the hand tool guideline (11 kg, meant to suit 95% of women) are quoted in <a href="https://www.sciencedirect.com/science/article/pii/S277250142500017X">a study of 220 surgeons</a>. The guideline is stricter than our own estimate, which counts one all-out squeeze.</p>
+    <div><p>Strongest single squeeze from either hand, for <span class="count">9,994</span> adults in the US <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm">NHANES survey</a>, 2011 to 2014, weighted to match the US population. The stapler forces (42 kg held near the hinge, 22 kg at the end of the handle) were measured on <a href="https://link.springer.com/article/10.1007/s00595-013-0666-6">one circular stapler</a>. The hand tool guideline (11 kg, meant to suit 95% of women) is quoted in <a href="https://www.sciencedirect.com/science/article/pii/S277250142500017X">a study of 220 surgeons</a>. The guideline is stricter than our own estimate, which counts one all-out squeeze.</p>
     <p>Handle checks follow <a href="https://www.cdc.gov/niosh/docs/2004-164/pdfs/2004-164.pdf">NIOSH</a> and <a href="https://www.ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html">CCOHS</a> hand tool advice. The effect of handle width comes from <a href="https://www.ergo.wisc.edu/wp-content/uploads/sites/673/2020/04/Oh-and-Radwin-1993.pdf">Oh and Radwin</a>, <a href="https://www.longdom.org/open-access/optimal-handle-grip-span-for-maximum-hand-grip-strength-and-accurate-grip-control-strength-exertion-according-to-individ-14364.html">a grip span study</a> and the stapler result above. Two-handed strength comes from <a href="https://www.sciencedirect.com/science/article/abs/pii/S0169814198001061">a study of 19 young women</a>.</p>
     <p>The test hand's finger bend comes from <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4756747">a study of 34 young women holding spoon handles</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4372184">a review of finger movement</a>. How stiff, tired or narrow a hand gets with each condition is our starting guess.</p>
     <p>The <a href="https://github.com/MrChandelier49/who-can-squeeze-it#how-the-estimate-works">README</a> lists every rule the designer uses, with its source.</p></div>
+  </div>
+</section>
+<section class="band">
+  <div class="head"><h2>How our figures compare</h2><p>Other studies measured other people with other grip meters. If ours were far off, it would show here.</p></div>
+  <div class="scroll"><table class="compare"><thead><tr><th scope="col">Measured</th><th scope="col">This site</th><th scope="col">Other study</th></tr></thead><tbody>
+    <tr><th scope="row">Women’s typical grip</th><td id="cw">about 30 kg</td><td>28.5 kg, <a href="https://www.sciencedirect.com/science/article/pii/S277250142500017X">97 surgeons</a><br>31.8 kg, <a href="https://potvinbiomechanics.com/app/uploads/2025/07/HandPak-v2-Manual.pdf">HandPak</a><br>about 29 kg, <a href="https://www.sciencedirect.com/science/article/pii/S2772501425000211">a US medical device design standard</a></td></tr>
+    <tr><th scope="row">Men’s typical grip</th><td id="cm">about 47 kg</td><td>41.1 kg, 123 surgeons in the same study<br>51.2 kg, HandPak<br>about 51 kg, the same standard</td></tr>
+    <tr><th scope="row">Best handle width for women</th><td>50 mm</td><td>55.5 mm, give or take 6, <a href="https://link.springer.com/article/10.1007/s00595-013-0666-6">surgeons in Japan</a><br>38 mm on a round handle, <a href="https://www.ergo.wisc.edu/wp-content/uploads/sites/673/2020/04/Edgren-et-al-2004.pdf">61 factory workers</a></td></tr>
+    <tr><th scope="row">Best handle width for men</th><td>53 mm</td><td>62.5 mm, give or take 9, the same surgeons<br>38 mm on a round handle, the same workers</td></tr>
+  </tbody></table></div>
+  <p class="hint">Strength agrees to within about 7 kg. The surgeons' figures average three tries and ours take the best one, which makes ours higher. The best width is less certain, so try a few in real hands.</p>
+</section>
+<section class="band split">
+  <h2>Similar work</h2>
+  <div>
+    <p>These came first, and some do things this site can't. We looked through published studies, patents and free tools on December 31, 2026.</p>
+    <dl class="kin">
+      <dt><a href="https://www.inclusivedesigntoolkit.com/GS_evaluate/evaluate.html">Exclusion Calculator</a>, University of Cambridge</dt><dd>The closest match. It estimates the share of UK adults a product shuts out through sight, hearing, thinking, reach, hands and movement. It covers far more than a squeeze, but it doesn't design a handle.</dd>
+      <dt><a href="https://potvinbiomechanics.com/app/uploads/2025/07/HandPak-v2-Manual.pdf">HandPak</a>, Potvin Biomechanics</dt><dd>Software for workplace safety. You choose the share of workers to suit, and it gives the most force a task should ask for, including pinches and pushes.</dd>
+      <dt><a href="https://repository.gatech.edu/server/api/core/bitstreams/26d0891f-a56e-45c7-a929-3aded5f1280b/content">Custom grip designer</a>, Georgia Tech</dt><dd>Occupational therapists shape and print add-on grips for one person's hand. It was tried by 12 therapists, which our tool has not been.</dd>
+      <dt><a href="http://www.ijsimm.com/Full_Papers/Fulltext2014/text13-1_5-15.pdf">Ergonomic handle system</a>, a 2014 study</dt><dd>Builds a handle shape from a 3D hand model and suggests materials.</dd>
+      <dt><a href="https://patents.google.com/patent/US8623027B2/en">Ergonomic surgical instrument patent</a>, 2014</dt><dd>A powered instrument with a trigger pull of about 6 pounds and a grip 41 to 58 mm wide, made to suit more hand sizes.</dd>
+    </dl>
+    <p><strong>What we didn't find</strong> is one tool that names who a squeezed handle leaves out, ranks the single changes that bring them back, and lets you try the result with a hand and print it. That is what this site does. Something like it may exist that we missed.</p>
   </div>
 </section>
 </main>
