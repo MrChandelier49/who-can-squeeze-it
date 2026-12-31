@@ -2,7 +2,7 @@
 // Needs three.js. Without WebGL, Holo.works is false and the designer shows its flat drawing instead.
 {
   const T = globalThis.THREE;
-  const COOL = 0x7fe9dc, WARM = 0xff8a3d, SKIN = 0xc4d2ff, STAGE = 0x05262b;
+  const COOL = 0x8fc3d6, WARM = 0xff4b45, SKIN = 0xf3f6f7, STAGE = 0x11181c;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const works = (() => {
@@ -45,7 +45,7 @@
     const beamSkin = new T.ShaderMaterial({
       ...glow, side: T.DoubleSide, uniforms: { color: { value: new T.Color(COOL) } },
       vertexShader: 'varying float u; void main() { u = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform vec3 color; varying float u; void main() { gl_FragColor = vec4(color * pow(1. - u, 2.5) * .13, 1.); }',
+      fragmentShader: 'uniform vec3 color; varying float u; void main() { gl_FragColor = vec4(color * pow(1. - u, 2.5) * .05, 1.); }',
     });
 
     // Shapes

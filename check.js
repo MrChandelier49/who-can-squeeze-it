@@ -17,7 +17,7 @@
       const h = b.share / top * (base - 24), y = base - h;
       const draw = (a, z, fill) => z > a && (out += `<rect x="${x(a) + .5}" y="${y}" width="${Math.max(x(z) - x(a) - 1, .5)}" height="${h}" fill="${fill}"/>`);
       const mid = Math.min(Math.max(cut, b.kg), b.kg + step);
-      draw(b.kg, mid, 'var(--out)');
+      draw(b.kg, mid, 'var(--accent)');
       draw(mid, b.kg + step, 'var(--soft)');
     }
     out += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
@@ -36,7 +36,7 @@
     const need = Model.gripNeeded(s.kg, s.lever, s.effort);
     const women = Model.pick(GRIP, 'women', s.from, s.to), men = Model.pick(GRIP, 'men', s.from, s.to);
     const w = Model.shareBelow(women, need), m = Model.shareBelow(men, need);
-    const out = { 1: "couldn't use it", 0.5: 'would need more than half their strength', 0.3: 'would need more than 30% of their strength' }[s.effort];
+    const out = { 1: "couldn’t use it", 0.5: 'would need more than half their strength', 0.3: 'would need more than 30% of their strength' }[s.effort];
     $('answer').textContent = `${percent(w).replace('u', 'U').replace(/^o/, 'O')} of women and ${percent(m)} of men ${out}.`;
     $('wtext').textContent = `${percent(w)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;
     $('mtext').textContent = `${percent(m)} ${s.effort === 1 ? 'left out' : 'over the limit'}`;

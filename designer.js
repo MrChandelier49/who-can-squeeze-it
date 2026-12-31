@@ -31,7 +31,7 @@
   $('dto').innerHTML = AGES.map(a => `<option value="${a}">${a === 80 ? '80+' : a + 9}</option>`).join('');
   $('kind').innerHTML = Object.entries(D.KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
 
-  // Side view in millimetres. Orange is the part the hand moves.
+  // Side view in millimetres. Red is the part the hand moves.
   // Only used where the browser can't draw holograms.
   function drawing(p, r, labels) {
     const arm = D.TRAVEL_ARM * (p.kind === 'power' ? 1 : Math.min(p.leverage, 3));
@@ -59,7 +59,7 @@
         s += `<text x="${Math.min(x, 250)}" y="${y}" text-anchor="middle">${p.kind === 'two' ? 'one hand here' : 'palm side'}</text>`
           + `<text x="${end + 6 > 240 ? 312 : end + 8}" y="${low + 4}" ${end + 6 > 240 ? 'text-anchor="end" dy="-16"' : ''}>closed ${p.closed} mm</text>`
           + `<text x="6" y="${py + 34}">jaws</text>`
-          + `<text x="6" y="${box(p, r) + 12}">open ${Math.round(r.open)} mm${p.kind === 'two' ? ', other hand on the orange handle' : ', fingers on the orange handle'}</text>`;
+          + `<text x="6" y="${box(p, r) + 12}">open ${Math.round(r.open)} mm${p.kind === 'two' ? ', other hand on the red handle' : ', fingers on the red handle'}</text>`;
       }
     }
     return s;
@@ -87,8 +87,8 @@
   }
 
   function answer(p, r) {
-    if (r.blocked.length) return `This handle won't work for these people.`;
-    return `${percent(r.out)} of these people couldn't manage it${d.pace ? ' at this pace' : ''}.`;
+    if (r.blocked.length) return `This handle won’t work for these people.`;
+    return `${percent(r.out)} of these people couldn’t manage it${d.pace ? ' at this pace' : ''}.`;
   }
   function reason(p, r) {
     if (r.blocked.length) return r.blocked.join(' ');
@@ -133,7 +133,7 @@
 
   // The hand that tries the handle.
   const hjob = () => ({ ...job(), pace: d.pace, wrist: d.wrist });
-  const SAY = { works: 'It works', tiring: 'It works, but it is tiring', fail: "It doesn't work" };
+  const SAY = { works: 'It works', tiring: 'It works, but it is tiring', fail: "It doesn’t work" };
   const MARK = { pass: 'Passed', fail: 'Failed', tired: 'Tiring', skip: 'Not tested', wait: 'Waiting' };
   let shown = 0;
   function steps(k) {
